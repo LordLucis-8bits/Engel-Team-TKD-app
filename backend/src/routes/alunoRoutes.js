@@ -8,5 +8,6 @@ const upload = require('../config/uploadConfig');
 router.use(auth);
 router.get('/:id', alunoController.show);
 router.put('/:id', upload.single('foto'), alunoController.update);
+router.get('/meus-filhos', alunoController.listarMeusFilhos);
 
 module.exports = router;

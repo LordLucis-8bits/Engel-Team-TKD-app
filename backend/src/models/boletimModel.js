@@ -1,14 +1,29 @@
 const db = require('../config/db');
 
 const BoletimModel = {
-  async acresentarBoletim(dados) {
-    const { aluno_id, periodo, media_geral, faltas_escolares, foto_boletim } = dados;
-    const query = `
+   async acrescentarBoletins(dados) {
+    const { aluno_id, foto_boletim, notas } = dados;
+    
+    const boletinsCriados = [];
+
+    for (const nota of notas) {
+      const query = `
       INSERT INTO boletins (aluno_id, periodo, media_geral, faltas_escolares, foto_boletim)
       VALUES ($1, $2, $3, $4, $5) RETURNING *;
-    `;
-    const result = await db.query(query, [aluno_id, periodo, media_geral, faltas_escolares, foto_boletim]);
-    return result.rows[0];
+      `;
+      
+      const result = await db.query(query, [
+        aluno_id, 
+        nota.periodo,       
+        nota.media_geral,   
+        nota.faltas_escolares,   
+        foto_boletim       
+      ]);
+      
+      boletinsCriados.push(result.rows[0]);
+    }
+
+    return boletinsCriados;
   },
 
   async buscarPorId(id) {
@@ -23,4 +38,5 @@ const BoletimModel = {
     return result.rows;
   }
 };
+
 module.exports = BoletimModel;

@@ -1,10 +1,52 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Image, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Image, KeyboardAvoidingView, Platform, Alert, ActivityIndicator } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { useRouter } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { api } from '../src/services/api'; 
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
+  const [loading, setLoading] = useState(false);
+  const router = useRouter(); 
+
+  async function handleLogin() {
+    if (!email || !senha) {
+      Alert.alert('Atenção', 'Preencha o e-mail e a senha.');
+      return;
+    }
+
+    setLoading(true); 
+
+    try {
+      const response = await api.post('/auth/login', { email, senha });
+      
+      const { token, role, id } = response.data;
+
+      //Salva o token no celular
+      await AsyncStorage.setItem('@auth:token', token);
+      await AsyncStorage.setItem('@auth:role', role);
+      await AsyncStorage.setItem('@auth:id', id);
+
+      //Redireciona baseado no perfil
+      if (role === 'admin') {
+        router.push('/admin/dashboard');
+      } else if (role === 'responsavel') {
+        router.push('/responsavel/meu-atleta');
+      } else if (role === 'professor') {
+        router.push('/professor/alunos');
+      } else {
+        Alert.alert('Erro', 'Perfil não reconhecido.');
+      }
+
+    } catch (error) {
+      console.error(error);
+      Alert.alert('Erro', 'E-mail ou senha inválidos.');
+    } finally {
+      setLoading(false); 
+    }
+  }
 
   return (
     <KeyboardAvoidingView 
@@ -42,8 +84,12 @@ export default function Login() {
             onChangeText={setSenha}
           />
 
-          <TouchableOpacity style={styles.button}>
-            <Text style={styles.buttonText}>ENTRAR</Text>
+          <TouchableOpacity style={styles.button} onPress={handleLogin} disabled={loading}>
+            {loading ? (
+              <ActivityIndicator color="#FFF" />
+            ) : (
+              <Text style={styles.buttonText}>ENTRAR</Text>
+            )}
           </TouchableOpacity>
         </View>
       </View>
@@ -52,47 +98,12 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#000000', 
-  },
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 30,
-  },
-  logoArea: {
-    alignItems: 'center',
-    marginBottom: 50,
-  },
-  logoImage: {
-    width: 250, 
-    height: 150, 
-  },
-  form: {
-    width: '100%',
-  },
-  input: {
-    backgroundColor: '#161F38',
-    color: '#FFF',
-    borderRadius: 8,
-    padding: 16,
-    marginBottom: 16,
-    fontSize: 16,
-    borderWidth: 1,
-    borderColor: '#2A3A5C',
-  },
-  button: {
-    backgroundColor: '#E63946', 
-    borderRadius: 8,
-    padding: 16,
-    alignItems: 'center',
-    marginTop: 10,
-  },
-  buttonText: {
-    color: '#FFF',
-    fontSize: 16,
-    fontWeight: 'bold',
-    letterSpacing: 1,
-  },
+  container: { flex: 1, backgroundColor: '#000000' },
+  content: { flex: 1, justifyContent: 'center', paddingHorizontal: 30 },
+  logoArea: { alignItems: 'center', marginBottom: 50 },
+  logoImage: { width: 250, height: 150 },
+  form: { width: '100%' },
+  input: { backgroundColor: '#161F38', color: '#FFF', borderRadius: 8, padding: 16, marginBottom: 16, fontSize: 16, borderWidth: 1, borderColor: '#2A3A5C',},
+  button: { backgroundColor: '#E63946', borderRadius: 8, padding: 16, alignItems: 'center', marginTop: 10, },
+  buttonText: { color: '#FFF', fontSize: 16, fontWeight: 'bold', letterSpacing: 1 },
 });

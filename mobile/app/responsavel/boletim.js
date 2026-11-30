@@ -1,34 +1,71 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions, ActivityIndicator, Alert } from 'react-native';
 import { BarChart } from 'react-native-chart-kit';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { api } from '../../src/services/api';
 
 const screenWidth = Dimensions.get("window").width;
 
 export default function Boletim() {
-  const notas = {
-    portugues: [7.0, 8.0],
-    matematica: [6.5, 7.5],
-    ciencias: [8.0, 9.0],
-  };
+  const [boletins, setBoletins] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const alunoId = 1; 
+
+  useEffect(() => {
+    async function carregarBoletins() {
+      try {
+        const token = await AsyncStorage.getItem('@auth:token');
+        const response = await api.get(`/boletins/aluno/${alunoId}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        setBoletins(response.data);
+      } catch (error) {
+        console.error(error);
+        Alert.alert('Erro', 'Não foi possível carregar o boletim.');
+      } finally {
+        setLoading(false);
+      }
+    }
+    carregarBoletins();
+  }, []);
+
+  if (loading) {
+    return (
+      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
+        <ActivityIndicator size="large" color="#FFD700" />
+      </View>
+    );
+  }
+
+  const labels = boletins.map(b => b.periodo.replace(' Bimestre', 'º')); 
+  const notas = boletins.map(b => Number(b.media_geral));
+
+  if (boletins.length === 0) {
+    return (
+      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
+        <Text style={{ color: '#FFF' }}>Nenhum boletim enviado ainda.</Text>
+      </View>
+    );
+  }
+
+  //Calcula a média geral
+  const mediaGeral = notas.reduce((a, b) => a + b, 0) / notas.length;
 
   return (
     <ScrollView style={styles.container}>
       <Text style={styles.titulo}>BOLETIM ESCOLAR</Text>
       
       <View style={styles.cardResumo}>
-        <Text style={styles.resumoTexto}>Média Geral: <Text style={styles.destaque}>7.8</Text></Text>
-        <Text style={styles.resumoTexto}>Faltas: <Text style={styles.alerta}>2</Text></Text>
+        <Text style={styles.resumoTexto}>Média Geral: <Text style={styles.destaque}>{mediaGeral.toFixed(1)}</Text></Text>
+        <Text style={styles.resumoTexto}>Faltas: <Text style={styles.alerta}>{boletins[boletins.length - 1]?.faltas_escolares || 0}</Text></Text>
       </View>
 
       <View style={styles.cardGrafico}>
-        <Text style={styles.subtitulo}>Evolução por Matéria</Text>
+        <Text style={styles.subtitulo}>Evolução Bimestral</Text>
         <BarChart
           data={{
-            labels: ["Port", "Mat", "Cien"],
-            datasets: [
-              { data: [7.0, 6.5, 8.0], color: (opacity = 1) => `rgba(255, 215, 0, ${opacity})` }, // Dourado (1º Bim)
-              { data: [8.0, 7.5, 9.0], color: (opacity = 1) => `rgba(37, 211, 102, ${opacity})` }  // Verde (2º Bim)
-            ]
+            labels: labels,
+            datasets: [{ data: notas }]
           }}
           width={screenWidth - 60}
           height={220}
@@ -38,15 +75,16 @@ export default function Boletim() {
             backgroundGradientFrom: "#161F38",
             backgroundGradientTo: "#161F38",
             decimalPlaces: 1,
-            color: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
+            color: (opacity = 1) => `rgba(255, 215, 0, ${opacity})`,
             labelColor: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
+            barPercentage: 0.6,
           }}
           style={{ marginVertical: 8, borderRadius: 16 }}
         />
       </View>
 
       <TouchableOpacity style={styles.botaoAnexar}>
-        <Text style={styles.textoBotao}>📸 ANEXAR FOTO DO BOLETIM</Text>
+        <Text style={styles.textoBotao}>📸 ANEXAR NOVO BOLETIM</Text>
       </TouchableOpacity>
     </ScrollView>
   );

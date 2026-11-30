@@ -8,6 +8,7 @@ router.use(auth, verificarAdmin);
 
 router.get('/alunos', adminController.index);
 router.post('/alunos', adminController.store);
+router.get('/estatisticas', adminController.estatisticas);
 router.put('/alunos/:id', adminController.update);
 router.delete('/alunos/:id', adminController.destroy);
 router.get('/alunos/:id', adminController.show);

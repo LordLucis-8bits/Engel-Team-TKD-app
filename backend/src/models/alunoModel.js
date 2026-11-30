@@ -52,6 +52,12 @@ const AlunoModel = {
         const result = await db.query('SELECT * FROM alunos LIMIT $1 OFFSET $2;', [limit, offset])
         return result.rows;
     },
+
+    async buscarPorResponsavel(responsavelId) {
+        const query = 'SELECT * FROM alunos WHERE responsavel_id = $1;';
+        const result = await db.query(query, [responsavelId]);
+        return result.rows;
+    },
     
     async buscarAlunoPorId(id, responsavel_id = null) {
         let query = 'SELECT * FROM alunos WHERE id = $1';
@@ -61,9 +67,7 @@ const AlunoModel = {
             query += ' AND responsavel_id = $2';
             values.push(responsavel_id);
         }
-        
         const result = await db.query(query, values);
-        
         return result.rows[0] || null; 
     },
     
