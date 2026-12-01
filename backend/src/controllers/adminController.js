@@ -1,6 +1,5 @@
 const crypto = require('crypto');
 const alunoModel = require('../models/alunoModel');
-const EstatisticaModel = require('../models/estatisiticaModel');
 const { formatarAluno } = require('../utils/formatters');
 const conviteModel = require('../models/conviteModel');
 require('dotenv').config();
@@ -107,26 +106,6 @@ const adminController = {
     } catch (err) {
       console.error('Erro ao deletar aluno:', err);
       res.status(500).json({ error: 'Erro ao deletar aluno' });
-    }
-  },
-
-  async estatisticas(req, res) {
-    try {
-        const [totalAlunos, mediaEquipe, topFaltas] = await Promise.all([
-            EstatisticaModel.buscarTotalAlunos(),
-            EstatisticaModel.buscarMediaEquipe(),
-            EstatisticaModel.buscarTopFaltas()
-        ]);
-
-        return res.json({
-            totalAlunos,
-            mediaEquipe,
-            topFaltas
-        });
-
-    } catch (err) {
-        console.error('Erro ao buscar estatísticas:', err);
-        res.status(500).json({ error: 'Erro ao buscar estatísticas' });
     }
   },
 

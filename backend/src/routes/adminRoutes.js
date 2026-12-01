@@ -8,7 +8,6 @@ router.use(auth, verificarAdmin);
 
 router.post('/gerar-convite', adminController.gerarConvite);
 router.get('/listar-convites', adminController.listarConvites);
-router.get('/estatisticas', adminController.estatisticas);
 
 router.get('/alunos', adminController.index);
 router.post('/alunos', adminController.store);
