@@ -5,7 +5,6 @@ const AlunoModel = {
         const {
             nome,
             dataNascimento,
-            idade,
             sexo,
             faixa,
             tipoFaixa,
@@ -16,30 +15,27 @@ const AlunoModel = {
             estado,
             bolsa_atleta,
             responsavel_id,
-            cpf,
         } = dados;
 
         const query = `
-            INSERT INTO alunos (nome, dataNascimento, idade, sexo, faixa, tipoFaixa, categoria, altura, foto, cidade, estado, bolsa_atleta, responsavel_id, cpf)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, cpf)
+            INSERT INTO alunos (nome, dataNascimento, sexo, faixa, tipoFaixa, categoria, altura, foto, cidade, estado, bolsa_atleta, responsavel_id)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
             RETURNING *;
         `;
 
         const values = [
             nome,
-            dataNascimento,
-            idade,
-            sexo,
-            faixa,
-            tipoFaixa,
-            categoria,
-            altura,
-            foto,
-            cidade,
-            estado,
-            bolsa_atleta,
-            responsavel_id,
-            cpf,
+            dataNascimento || null,  
+            sexo || null,  
+            faixa || null,  
+            tipoFaixa || null,   
+            categoria || null,   
+            altura || null,
+            foto || 'default-photo-user.png',   
+            cidade || null,    
+            estado || null,   
+            bolsa_atleta ?? false, 
+            responsavel_id || null,
         ];
 
         const result = await db.query(query, values);
@@ -60,13 +56,6 @@ const AlunoModel = {
         const result = await db.query(query, [responsavelId]);
         return result.rows;
     },
-
-    async buscarPorCpf(cpf) {
-        const query = 'SELECT * FROM alunos WHERE cpf = $1;';
-        const result = await db.query(query, [cpf]);
-        return result.rows[0] || null;
-    },
-
   
     async vincularResponsavel(aluno_id, responsavel_id) {    
         const query = 'UPDATE alunos SET responsavel_id = $1 WHERE id = $2 RETURNING *;';   
@@ -90,7 +79,6 @@ const AlunoModel = {
         const {
             nome,
             dataNascimento,
-            idade,
             sexo,
             faixa,
             tipoFaixa,
@@ -103,15 +91,15 @@ const AlunoModel = {
         } = dadosAtualizados;
 
         const query = `
-            UPDATE alunos SET nome = $1, dataNascimento = $2, idade = $3, sexo = $4, faixa = $5, tipoFaixa = $6, categoria = $7,
-            altura = $8, foto = $9, cidade = $10, estado = $11, bolsa_atleta = $12 WHERE id = $13    
+            UPDATE alunos SET nome = $1, dataNascimento = $2,sexo = $3, faixa = $4, tipoFaixa = $5, categoria = $6,
+            altura = $7, foto = $8, cidade = $9, estado = $10, bolsa_atleta = $11
+            WHERE id = $12 
             RETURNING *;
         `;
 
         const values = [
             nome,
             dataNascimento,
-            idade,
             sexo,
             faixa,
             tipoFaixa,

@@ -38,11 +38,16 @@ Engel_Team_TKD_app/
 │   └── db/              # Tabela SQL (init.sql)
 │
 └── mobile/              # Aplicativo Expo
+    ├── app/             # Telas dos Usuarios
+    ├── ├── admin/
+    ├── ├── professor/
+    ├── ├── responsavel/
+    └───
     ├── src/
+    │   ├── service/     # conexão das requisições backend  
     │   ├── assets/      # Imagens e fontes
     │   ├── screens/     # Telas do app (admin, responsavel, professor)
-    │   |── utils/       # Validações e formatação de dados
-    |___└── App.js       # Entrada do app
+    │___├── utils/       # Validações e formatação de dados
 
 Modelagem do Banco de Dados (Principais Tabelas)
 

@@ -1,13 +1,20 @@
 import { api } from './api';
 
 export const authService = {
-  login: async (email, senha) => {
+  //Login e retorna o token, role e id
+  async login(email, senha) {
     const response = await api.post('/auth/login', { email, senha });
-    return response.data; // Retorna { token, role, id }
+    return response.data;
   },
 
-  cadastrarResponsavel: async (dados) => {
-    const response = await api.post('/auth/cadastro', dados);
-    return response.data; // Retorna { token, aluno_id, role }
+  //Faz o auto-cadastro do pai via CPF do aluno
+  async cadastrarResponsavel({ cpf, nome_pai, email_pai, senha_pai }) {
+    const response = await api.post('/auth/cadastro', {
+      cpf,
+      nome_pai,
+      email_pai,
+      senha_pai
+    });
+    return response.data;
   }
 };

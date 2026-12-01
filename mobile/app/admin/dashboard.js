@@ -12,7 +12,6 @@ export default function Dashboard() {
         <Text style={styles.headerSubtitle}>Bem-vinda, Lady</Text>
       </View>
 
-      {/* Gráfico de Linha (Evolução da Equipe) */}
       <View style={styles.cardGrafico}>
         <Text style={styles.tituloGrafico}>EVOLUÇÃO DAS NOTAS (EQUIPE)</Text>
         <LineChart
@@ -38,7 +37,6 @@ export default function Dashboard() {
         />
       </View>
 
-      {/* Cards de Resumo */}
       <View style={styles.row}>
         <View style={styles.cardHalf}>
           <Text style={styles.cardNumero}>98</Text>
@@ -50,7 +48,6 @@ export default function Dashboard() {
         </View>
       </View>
 
-      {/* Alerta de Faltas */}
       <View style={styles.cardAlerta}>
         <Text style={styles.alertaTitulo}>⚠️ TOP 5 FALTAS (MÊS)</Text>
         <Text style={styles.alertaTexto}>1. Pedro Henrique - 7 faltas</Text>

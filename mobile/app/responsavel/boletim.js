@@ -2,27 +2,22 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions, ActivityIndicator, Alert } from 'react-native';
 import { BarChart } from 'react-native-chart-kit';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { api } from '../../src/services/api';
 
 const screenWidth = Dimensions.get("window").width;
 
 export default function Boletim() {
   const [boletins, setBoletins] = useState([]);
   const [loading, setLoading] = useState(true);
-  const alunoId = 1; 
 
   useEffect(() => {
     async function carregarBoletins() {
       try {
-        const token = await AsyncStorage.getItem('@auth:token');
-        const response = await api.get(`/boletins/aluno/${alunoId}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        setBoletins(response.data);
+        const alunoId = await AsyncStorage.getItem('@auth:aluno_id');
+        const dados = await alunoService.buscarBoletins(alunoId); 
+        setBoletins(dados);
       } catch (error) {
         console.error(error);
-        Alert.alert('Erro', 'Não foi possível carregar o boletim.');
-      } finally {
+      } finally { 
         setLoading(false);
       }
     }

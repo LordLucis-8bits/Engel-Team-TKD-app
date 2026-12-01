@@ -2,37 +2,50 @@ const boletimModel = require('../models/boletimModel');
 const alunoModel = require('../models/alunoModel');
 const { formatarBoletim } = require('../utils/formatters');
 
+const PERIODOS_VALIDOS = ['1º Semestre', '2º Semestre'];
+
 const boletimController = {
     async store(req, res) {
-        try {
-            const { aluno_id, notas } = req.body;
-
-            if (!aluno_id || !notas || notas.length === 0) {           
-                return res.status(400).json({ error: 'Aluno e notas são obrigatórios' });
-            }
-        
-            const aluno = await alunoModel.buscarAlunoPorId(aluno_id, req.user.id);
-        
-            if (!aluno) { 
-                return res.status(403).json({ error: 'Acesso negado.' });
-            }
-        
+        try {       
+            const { aluno_id, periodo, media_geral, faltas_escolares } = req.body;  
             const foto_boletim = req.file ? req.file.filename : null;
 
-            const boletins = await boletimModel.acrescentarBoletins({           
-                aluno_id,          
-                foto_boletim,
-                notas 
-            });
-        
-            res.status(201).json({          
-                message: 'Boletim cadastrado com sucesso',                  
-                boletins: boletins.map(formatarBoletim) 
-            }); 
+            if (!aluno_id || !periodo || media_geral === undefined) {      
+                return res.status(400).json({ error: 'Aluno, período e média geral são obrigatórios.' });          
+            }
+      
+            if (!PERIODOS_VALIDOS.includes(periodo)) {
+                return res.status(400).json({ error: 'Período inválido. Escolha 1º Semestre ou 2º Semestre.' });
+            }
 
+            if (Number(media_geral) < 0 || Number(media_geral) > 10) {
+                return res.status(400).json({ error: 'A média geral deve estar entre 0 e 10.' });
+            }
+      
+            //Trava contra envio duplicado no mesmo ano
+            const jaExiste = await boletimModel.verificarBoletimExistente(aluno_id, periodo);
+            if (jaExiste) {
+                return res.status(400).json({ 
+                    error: `O boletim do ${periodo} deste ano já foi enviado para este aluno.` 
+                });
+            }
+
+            const boletim = await boletimModel.cadastrarBoletim({
+                aluno_id,
+                periodo,
+                media_geral,
+                faltas_escolares,
+                foto_boletim
+            });
+
+            return res.status(201).json({
+                message: 'Boletim enviado com sucesso!',
+                boletim
+            });
+            
         } catch (err) {
-            console.error(err);
-            res.status(500).json({ error: 'Erro ao salvar boletim' });
+            console.error('Erro ao cadastrar boletim:', err);
+            return res.status(500).json({ error: 'Erro interno ao salvar boletim.' });
         }
     },
     
@@ -79,7 +92,7 @@ const boletimController = {
             console.error(err);
             res.status(500).json({ error: 'Erro ao listar boletins' }); 
         }
-    }
+    },
 };
 
 module.exports = boletimController;

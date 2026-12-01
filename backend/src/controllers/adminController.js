@@ -1,7 +1,20 @@
+const crypto = require('crypto');
 const alunoModel = require('../models/alunoModel');
 const EstatisticaModel = require('../models/estatisiticaModel');
 const { formatarAluno } = require('../utils/formatters');
+const conviteModel = require('../models/conviteModel');
 require('dotenv').config();
+
+function gerarCodigoAleatorio() {
+  const caracteres = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const bytes = crypto.randomBytes(8);
+  let codigo = '';
+  for (let i = 0; i < 8; i++) {
+    if (i === 4) codigo += '-';
+    codigo += caracteres[bytes[i] % caracteres.length];
+  }
+  return codigo;
+}
 
 const adminController = {
   async index(req, res) {
@@ -80,6 +93,23 @@ const adminController = {
     }
   },
   
+  async destroy(req, res) {
+    try {
+      const id = req.params.id;
+      const aluno = await alunoModel.buscarAlunoPorId(id);
+      
+      if (!aluno) {
+        return res.status(404).json({ error: 'Aluno não encontrado' });
+      }
+
+      await alunoModel.excluirAluno(id);
+      res.json({ message: `Aluno ${aluno.nome} deletado com sucesso` });
+    } catch (err) {
+      console.error('Erro ao deletar aluno:', err);
+      res.status(500).json({ error: 'Erro ao deletar aluno' });
+    }
+  },
+
   async estatisticas(req, res) {
     try {
         const [totalAlunos, mediaEquipe, topFaltas] = await Promise.all([
@@ -100,20 +130,31 @@ const adminController = {
     }
   },
 
-  async destroy(req, res) {
+  async gerarConvite(req, res) {
     try {
-      const id = req.params.id;
-      const aluno = await alunoModel.buscarAlunoPorId(id);
-      
-      if (!aluno) {
-        return res.status(404).json({ error: 'Aluno não encontrado' });
-      }
+      const codigo = gerarCodigoAleatorio();
+      const expiraEm = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000); //Convite expira 3 dias
+      const adminId = req.user ? req.user.id : null;
 
-      await alunoModel.excluirAluno(id);
-      res.json({ message: `Aluno ${aluno.nome} deletado com sucesso` });
+      const convite = await conviteModel.criarConvite(codigo, adminId, expiraEm);
+
+      return res.status(201).json({
+        message: 'Convite gerado com sucesso',
+        convite
+      });
     } catch (err) {
-      console.error('Erro ao deletar aluno:', err);
-      res.status(500).json({ error: 'Erro ao deletar aluno' });
+      console.error('Erro ao gerar convite:', err);
+      res.status(500).json({ error: 'Erro ao gerar convite' });
+    }
+  },
+
+  async listarConvites(req, res) {
+    try {
+      const convites = await conviteModel.listarConvites();
+      return res.json(convites);
+    } catch (err) {
+      console.error('Erro ao listar convites:', err);
+      res.status(500).json({ error: 'Erro ao listar convites' });
     }
   }
 };

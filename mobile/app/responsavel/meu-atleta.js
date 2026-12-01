@@ -1,14 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Image, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Image, ActivityIndicator, Alert, Dimensions } from 'react-native';
 import { BarChart } from 'react-native-chart-kit';
-import { Dimensions } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { alunoService } from '../../src/services/alunoService';
+import { boletimService } from '../../src/services/boletimService';
+import { aulaService } from '../../src/services/aulaService';
 
 const screenWidth = Dimensions.get("window").width;
 
 export default function MeuAtleta() {
   const [aluno, setAluno] = useState(null);
   const [presenca, setPresenca] = useState(null);
+  const [boletins, setBoletins] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -21,13 +24,15 @@ export default function MeuAtleta() {
           return;
         }
 
-        const [dadosAluno, dadosPresenca] = await Promise.all([
+        const [dadosAluno, dadosPresenca, dadosBoletins] = await Promise.all([
           alunoService.buscarMeuAtleta(alunoId),
-          alunoService.buscarPresenca(alunoId)
+          boletimService.buscarBoletins(alunoId),
+          aulaService.buscarPresenca(alunoId)
         ]);
 
         setAluno(dadosAluno);
         setPresenca(dadosPresenca);
+        setBoletins(dadosBoletins);
 
       } catch (error) {
         console.error(error);
@@ -57,6 +62,9 @@ export default function MeuAtleta() {
     );
   }
 
+  const labelsBoletim = boletins.map(b => b.periodo.replace(' Bimestre', 'º'));
+  const notasBoletim = boletins.map(b => Number(b.media_geral));
+
   return (
     <ScrollView style={styles.container}>
       <View style={styles.header}>
@@ -65,7 +73,7 @@ export default function MeuAtleta() {
 
       <View style={styles.cardAtleta}>
         <Image 
-          source={{ uri: aluno.fotoUrl || 'https://via.placeholder.com/150' }} 
+          source={{ uri: aluno.fotoUrl }} 
           style={styles.fotoAtleta} 
         />
         
@@ -80,32 +88,39 @@ export default function MeuAtleta() {
         
         <View style={styles.badgePresenca}>
           <Text style={styles.textoPresenca}>
-            🔥 {presenca?.porcentagem || 0}% de Presença ({presenca?.faltas || 0} faltas)
+            {presenca?.porcentagem || 0}% de Presença ({presenca?.faltas || 0} faltas)
           </Text>
         </View>
       </View>
 
       <View style={styles.cardGrafico}>
         <Text style={styles.tituloGrafico}>NOTAS DO BOLETIM</Text>
-        {/* Gráfico fixo para teste (depois você puxa do banco como fez no boletim.js) */}
-        <BarChart
-          data={{
-            labels: ["1º Bim", "2º Bim", "3º Bim", "4º Bim"],
-            datasets: [{ data: [7.5, 8.0, 8.5, 9.0] }] 
-          }}
-          width={screenWidth - 60}
-          height={220}
-          chartConfig={{
-            backgroundColor: "#161F38",
-            backgroundGradientFrom: "#161F38",
-            backgroundGradientTo: "#161F38",
-            decimalPlaces: 1,
-            color: (opacity = 1) => `rgba(255, 215, 0, ${opacity})`,
-            labelColor: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
-            barPercentage: 0.6,
-          }}
-          style={{ marginVertical: 8, borderRadius: 16 }}
-        />
+        
+        {boletins.length > 0 ? (
+          <BarChart
+            data={{
+              labels: labelsBoletim,
+              datasets: [{ data: notasBoletim }] 
+            }}
+            width={screenWidth - 60}
+            height={220}
+            chartConfig={{
+              backgroundColor: "#161F38",
+              backgroundGradientFrom: "#161F38",
+              backgroundGradientTo: "#161F38",
+              decimalPlaces: 1,
+              color: (opacity = 1) => `rgba(255, 215, 0, ${opacity})`,
+              labelColor: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
+              barPercentage: 0.6,
+            }}
+            style={{ marginVertical: 8, borderRadius: 16 }}
+          />
+        ) : (
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>Nenhum boletim enviado ainda.</Text>
+            <Text style={styles.emptySubtext}>As notas aparecerão aqui quando forem lançadas.</Text>
+          </View>
+        )}
       </View>
     </ScrollView>
   );
@@ -134,4 +149,7 @@ const styles = StyleSheet.create({
     marginBottom: 20, alignItems: 'center', borderWidth: 1, borderColor: '#2A3A5C',
   },
   tituloGrafico: { color: '#FFF', fontSize: 16, fontWeight: 'bold', marginBottom: 10, alignSelf: 'flex-start' },
+  emptyContainer: { padding: 30, alignItems: 'center' },
+  emptyText: { color: '#FFF', fontSize: 16, fontWeight: 'bold' },
+  emptySubtext: { color: '#888', fontSize: 14, textAlign: 'center', marginTop: 5 }
 });

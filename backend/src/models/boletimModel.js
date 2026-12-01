@@ -16,13 +16,12 @@ const BoletimModel = {
         aluno_id, 
         nota.periodo,       
         nota.media_geral,   
-        nota.faltas_escolares,   
-        foto_boletim       
+        nota.faltas_escolares || 0,  
+        foto_boletim || null  
       ]);
       
       boletinsCriados.push(result.rows[0]);
     }
-
     return boletinsCriados;
   },
 
