@@ -84,7 +84,7 @@ export default function Boletim() {
       </View>
 
       <TouchableOpacity style={styles.botaoAnexar}>
-        <Text style={styles.textoBotao}>📸 ANEXAR NOVO BOLETIM</Text>
+        <Text style={styles.textoBotao}>ANEXAR NOVO BOLETIM</Text>
       </TouchableOpacity>
     </ScrollView>
   );

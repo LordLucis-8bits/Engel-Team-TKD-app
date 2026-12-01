@@ -8,7 +8,6 @@ export default function Reforco() {
   const [reforcos, setReforcos] = useState([]);
   const [loading, setLoading] = useState(true);
   
-  //Pega o ID do aluno que foi passado na URL(/responsavel/reforco?id=1)
   const { id } = useLocalSearchParams();
 
   const alunoId = id || 1;

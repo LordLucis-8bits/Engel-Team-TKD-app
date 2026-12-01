@@ -18,8 +18,8 @@ const presencasModel = {
             SELECT p.*, a.nome, a.faixa, a.tipoFaixa, a.foto
             FROM presencas p
             JOIN alunos a ON p.aluno_id = a.id
-            WHERE p.aula_id = $1;
-            ORDER BY a.nome; 
+            WHERE p.aula_id = $1
+            ORDER BY a.nome;
         `;
 
         const result = await db.query(query, [aula_id]);
@@ -48,6 +48,32 @@ const presencasModel = {
 
         const result = await db.query(query, [aluno_id]);
         return parseInt(result.rows[0].total);
+    },
+
+    async ResumoPresencaAluno(aluno_id) {
+        const query = `
+            SELECT                 
+            COUNT(*) AS total_aulas,                
+            SUM(CASE WHEN presente = true THEN 1 ELSE 0 END) AS presencas,                
+            SUM(CASE WHEN presente = false THEN 1 ELSE 0 END) AS faltas                        
+            FROM presencas                 
+            WHERE aluno_id = $1;                
+        `;
+
+        const result = await db.query(query, [aluno_id]);
+        const dados = result.rows[0];
+
+        const total = parseInt(dados.total_aulas);
+        const faltas = parseInt(dados.faltas || 0);
+        
+        const porcentagem = total === 0 ? 100 : ((total - faltas) / total) * 100;
+
+        return {
+            total_aulas: total,
+            presencas: parseInt(dados.presencas || 0),
+            faltas: faltas,
+            porcentagem: porcentagem.toFixed(0) 
+        };
     }
 };
 

@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS alunos (
     estado CHAR(2),
     bolsa_atleta BOOLEAN DEFAULT FALSE,
     responsavel_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    ALTER TABLE alunos ADD COLUMN cpf VARCHAR(14) UNIQUE;
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

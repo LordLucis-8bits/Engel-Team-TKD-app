@@ -6,14 +6,15 @@ const screenWidth = Dimensions.get("window").width;
 
 export default function Dashboard() {
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>PAINEL ADMIN</Text>
         <Text style={styles.headerSubtitle}>Bem-vinda, Lady</Text>
       </View>
 
+      {/* Gráfico de Linha (Evolução da Equipe) */}
       <View style={styles.cardGrafico}>
-        <Text style={styles.tituloGrafico}>EVOLUÇÃO DAS NOTAS</Text>
+        <Text style={styles.tituloGrafico}>EVOLUÇÃO DAS NOTAS (EQUIPE)</Text>
         <LineChart
           data={{
             labels: ["1º Bim", "2º Bim", "3º Bim", "4º Bim"],
@@ -32,11 +33,12 @@ export default function Dashboard() {
             labelColor: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
             propsForDots: { r: "6", strokeWidth: "2", stroke: "#FFD700" }
           }}
-          bezier 
+          bezier // Deixa a linha curvada
           style={{ marginVertical: 8, borderRadius: 16 }}
         />
       </View>
 
+      {/* Cards de Resumo */}
       <View style={styles.row}>
         <View style={styles.cardHalf}>
           <Text style={styles.cardNumero}>98</Text>
@@ -48,11 +50,14 @@ export default function Dashboard() {
         </View>
       </View>
 
+      {/* Alerta de Faltas */}
       <View style={styles.cardAlerta}>
         <Text style={styles.alertaTitulo}>⚠️ TOP 5 FALTAS (MÊS)</Text>
         <Text style={styles.alertaTexto}>1. Pedro Henrique - 7 faltas</Text>
         <Text style={styles.alertaTexto}>2. Ana Clara - 5 faltas</Text>
         <Text style={styles.alertaTexto}>3. Lucas Martins - 4 faltas</Text>
+        <Text style={styles.alertaTexto}>4. Maria Eduarda - 4 faltas</Text>
+        <Text style={styles.alertaTexto}>5. Gabriel Souza - 3 faltas</Text>
       </View>
     </ScrollView>
   );
@@ -69,7 +74,7 @@ const styles = StyleSheet.create({
   cardHalf: { backgroundColor: '#161F38', borderRadius: 16, padding: 20, width: '48%', alignItems: 'center' },
   cardNumero: { color: '#FFD700', fontSize: 32, fontWeight: 'bold' },
   cardLabel: { color: '#AAA', fontSize: 14, textAlign: 'center', marginTop: 5 },
-  cardAlerta: { backgroundColor: '#161F38', borderRadius: 16, padding: 20, borderLeftWidth: 4, borderLeftColor: '#E63946' },
+  cardAlerta: { backgroundColor: '#161F38', borderRadius: 16, padding: 20, borderLeftWidth: 4, borderLeftColor: '#E63946', marginBottom: 30 },
   alertaTitulo: { color: '#E63946', fontSize: 16, fontWeight: 'bold', marginBottom: 10 },
   alertaTexto: { color: '#FFF', fontSize: 16, marginBottom: 5 }
 });

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Image, KeyboardAvoidingView, Platform, Alert, ActivityIndicator } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
@@ -9,7 +9,18 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [loading, setLoading] = useState(false);
-  const router = useRouter(); 
+  const [jaCadastrado, setJaCadastrado] = useState(false);
+  const router = useRouter();
+  
+  useEffect(() => {
+    async function verificarLogin() {
+      const token = await AsyncStorage.getItem('@auth:token');
+      if (token) {
+        setJaCadastrado(true); 
+      }
+    }
+    verificarLogin();
+  }, []);
 
   async function handleLogin() {
     if (!email || !senha) {
@@ -24,12 +35,10 @@ export default function Login() {
       
       const { token, role, id } = response.data;
 
-      //Salva o token no celular
       await AsyncStorage.setItem('@auth:token', token);
       await AsyncStorage.setItem('@auth:role', role);
       await AsyncStorage.setItem('@auth:id', id);
 
-      //Redireciona baseado no perfil
       if (role === 'admin') {
         router.push('/admin/dashboard');
       } else if (role === 'responsavel') {
@@ -91,6 +100,14 @@ export default function Login() {
               <Text style={styles.buttonText}>ENTRAR</Text>
             )}
           </TouchableOpacity>
+
+          {/* 2. O Botão de PRIMEIRO ACESSO só aparece se não estiver logado */}
+          {!jaCadastrado && (
+            <TouchableOpacity style={styles.linkButton} onPress={() => router.push('/cadastro')}>
+              <Text style={styles.linkText}>Primeiro Acesso (CPF do Aluno)</Text>
+            </TouchableOpacity>
+          )}
+
         </View>
       </View>
     </KeyboardAvoidingView>

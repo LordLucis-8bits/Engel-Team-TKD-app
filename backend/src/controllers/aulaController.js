@@ -113,6 +113,24 @@ const aulaController = {
             console.error('Erro ao buscar presenças:', err);
             res.status(500).json({ error: 'Erro ao buscar presenças' });
         }
+    },
+
+    async resumoAluno(req, res) {
+        try {
+            const { id } = req.params; 
+            const aluno = await alunoModel.buscarAlunoPorId(id, req.user.role === 'responsavel' ? req.user.id : null);
+            
+            if (!aluno) {  
+                return res.status(403).json({ error: 'Acesso negado' });
+            }
+
+            const resumo = await presencasModel.ResumoPresencaAluno(id);
+            res.json(resumo);
+
+        } catch (err) {  
+            console.error(err);      
+            res.status(500).json({ error: 'Erro ao buscar resumo' });
+        }
     }
 };
 

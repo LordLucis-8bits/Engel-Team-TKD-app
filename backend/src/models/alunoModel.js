@@ -16,11 +16,12 @@ const AlunoModel = {
             estado,
             bolsa_atleta,
             responsavel_id,
+            cpf,
         } = dados;
 
         const query = `
-            INSERT INTO alunos (nome, dataNascimento, idade, sexo, faixa, tipoFaixa, categoria, altura, foto, cidade, estado, bolsa_atleta, responsavel_id)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+            INSERT INTO alunos (nome, dataNascimento, idade, sexo, faixa, tipoFaixa, categoria, altura, foto, cidade, estado, bolsa_atleta, responsavel_id, cpf)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, cpf)
             RETURNING *;
         `;
 
@@ -38,6 +39,7 @@ const AlunoModel = {
             estado,
             bolsa_atleta,
             responsavel_id,
+            cpf,
         ];
 
         const result = await db.query(query, values);
@@ -57,6 +59,19 @@ const AlunoModel = {
         const query = 'SELECT * FROM alunos WHERE responsavel_id = $1;';
         const result = await db.query(query, [responsavelId]);
         return result.rows;
+    },
+
+    async buscarPorCpf(cpf) {
+        const query = 'SELECT * FROM alunos WHERE cpf = $1;';
+        const result = await db.query(query, [cpf]);
+        return result.rows[0] || null;
+    },
+
+  
+    async vincularResponsavel(aluno_id, responsavel_id) {    
+        const query = 'UPDATE alunos SET responsavel_id = $1 WHERE id = $2 RETURNING *;';   
+        const result = await db.query(query, [responsavel_id, aluno_id]);
+        return result.rows[0];
     },
     
     async buscarAlunoPorId(id, responsavel_id = null) {
