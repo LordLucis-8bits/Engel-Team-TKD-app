@@ -49,30 +49,40 @@ const presencasModel = {
         const result = await db.query(query, [aluno_id]);
         return parseInt(result.rows[0].total);
     },
-
-    async ResumoPresencaAluno(aluno_id) {
+    
+    async ResumoPresencaAluno(aluno_id, mes = new Date().getMonth() + 1, ano = new Date().getFullYear()) {
         const query = `
-            SELECT                 
-            COUNT(*) AS total_aulas,                
-            SUM(CASE WHEN presente = true THEN 1 ELSE 0 END) AS presencas,                
-            SUM(CASE WHEN presente = false THEN 1 ELSE 0 END) AS faltas                        
-            FROM presencas                 
-            WHERE aluno_id = $1;                
+            SELECT                              
+            COUNT(p.id) AS aulas_registradas,                                
+            SUM(CASE WHEN p.presente = true THEN 1 ELSE 0 END) AS presencas,                                
+            SUM(CASE WHEN p.presente = false THEN 1 ELSE 0 END) AS faltas                                        
+            FROM presencas p                
+            JOIN aulas a ON a.id = p.aula_id                
+            WHERE p.aluno_id = $1                
+            AND EXTRACT(MONTH FROM a.data) = $2                
+            AND EXTRACT(YEAR FROM a.data) = $3
         `;
 
-        const result = await db.query(query, [aluno_id]);
-        const dados = result.rows[0];
+        const result = await db.query(query, [aluno_id, mes, ano]);
+        const dados = result.rows.at(0);
+            
+        const AULAS_NO_MES = 10;
+        const faltas = parseInt(dados.faltas || 0, 10);
+        const presencas = parseInt(dados.presencas || 0, 10);
 
-        const total = parseInt(dados.total_aulas);
-        const faltas = parseInt(dados.faltas || 0);
-        
-        const porcentagem = total === 0 ? 100 : ((total - faltas) / total) * 100;
+        //Regra: 10 aulas no mês. Cada falta desconta 10% (1 falta = 90%, 4 faltas = 60%, etc.)
+        // Math.max(0, ...) evita porcentagem negativa caso o aluno falte mais de 10 vezes
+        const porcentagem = Math.max(0, ((AULAS_NO_MES - faltas) / AULAS_NO_MES) * 100);
 
-        return {
-            total_aulas: total,
-            presencas: parseInt(dados.presencas || 0),
-            faltas: faltas,
-            porcentagem: porcentagem.toFixed(0) 
+        return {         
+            mes,           
+            ano,         
+            meta_aulas_mes: AULAS_NO_MES,        
+            aulas_registradas: parseInt(dados.aulas_registradas || 0, 10),
+            presencas,
+            faltas,
+            porcentagem: Math.round(porcentagem),
+            alerta_baixa_frequencia: faltas >= 4     
         };
     }
 };
