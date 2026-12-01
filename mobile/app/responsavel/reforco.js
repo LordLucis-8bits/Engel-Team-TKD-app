@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, FlatList, ActivityIndicator, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams } from 'expo-router';
-import { api } from '../../src/services/api';
+import { alunoService } from '../../services/alunoService';
+import { MOCK_REFORCO } from '../../utils/mocksData';
 
 export default function Reforco() {
   const [reforcos, setReforcos] = useState([]);
@@ -15,23 +16,11 @@ export default function Reforco() {
   useEffect(() => {
     async function carregarReforcos() {
       try {
-        const token = await AsyncStorage.getItem('@auth:token');
-        
-        if (!token) {
-          Alert.alert('Erro', 'Sessão expirada. Faça login novamente.');
-          return;
-        }
-
-        const response = await api.get(`/reforcos/aluno/${alunoId}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        
-        setReforcos(response.data);
+        const alunoId = await AsyncStorage.getItem('@auth:aluno_id');
+        const dados = await alunoService.buscarReforcos(alunoId);
+        setReforcos(dados.length > 0 ? dados : MOCK_REFORCO);
       } catch (error) {
-        console.error('Erro ao buscar reforços:', error);
-        if (error.response?.status !== 404) {
-          Alert.alert('Erro', 'Não foi possível carregar os dados do reforço.');
-        }
+        setReforcos(MOCK_REFORCO);
       } finally {
         setLoading(false);
       }

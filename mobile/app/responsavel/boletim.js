@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions, ActivityIndicator, Alert } from 'react-native';
 import { BarChart } from 'react-native-chart-kit';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { alunoService } from '../../src/services/alunoService';
+import { MOCK_BOLETIM } from '../../src/utils/mocksData';
 
 const screenWidth = Dimensions.get("window").width;
 
@@ -10,18 +12,21 @@ export default function Boletim() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function carregarBoletins() {
+    async function carregarBoletim() {
       try {
         const alunoId = await AsyncStorage.getItem('@auth:aluno_id');
-        const dados = await alunoService.buscarBoletins(alunoId); 
-        setBoletins(dados);
+        const dados = await alunoService.buscarBoletins(alunoId);
+        
+        setBoletins(dados.length > 0 ? dados : MOCK_BOLETIM);
       } catch (error) {
-        console.error(error);
-      } finally { 
+        Alert.alert("Erro", "Não foi possível carregar os boletins.");
+        setBoletins(MOCK_BOLETIM);
+      } finally {
         setLoading(false);
       }
     }
-    carregarBoletins();
+    carregarBoletim();
+  
   }, []);
 
   if (loading) {
