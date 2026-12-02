@@ -6,16 +6,14 @@ const estatisticaController = {
     try {
       const ano = req.query.ano || new Date().getFullYear();
 
-      const [totalAlunos, mediaEquipe, topFaltas, rendimentoAnual] = await Promise.all([
+      const [totalAlunos, topFaltas, rendimentoAnual] = await Promise.all([
         EstatisticaModel.buscarTotalAlunos(),
-        EstatisticaModel.buscarMediaEquipe(ano),
         EstatisticaModel.buscarTopFaltas(),
         EstatisticaModel.buscarMediaAnualPorAluno(ano)
       ]);
 
       return res.json({
         totalAlunos,
-        mediaEquipe,
         topFaltas,
         rendimentoAnual
       });
@@ -30,7 +28,6 @@ const estatisticaController = {
       const { alunoId } = req.params;
       const ano = req.query.ano || new Date().getFullYear();
 
-      // Se for responsável, valida se o aluno pertence a ele
       if (req.user.role === 'responsavel') {
         const aluno = await alunoModel.buscarAlunoPorId(alunoId);
         if (!aluno || aluno.responsavel_id !== req.user.id) {

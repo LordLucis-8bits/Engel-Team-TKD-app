@@ -1,45 +1,56 @@
-import React from 'react';
-import { View, Text, StyleSheet, FlatList, Image, TouchableOpacity } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, Image, ActivityIndicator, ScrollView } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { adminService } from '../../src/services/adminService';
+import { MOCK_ALUNOS } from '../../src/utils/mockData';
 
-export default function Alunos() {
-  const alunos = [
-    { id: '1', nome: 'João Pedro', faixa: 'Azul', categoria: 'Infantil', foto: 'https://cdn-icons-png.flaticon.com/512/149/149071.png' },
-    { id: '2', nome: 'Maria Eduarda', faixa: 'Verde', categoria: 'Juvenil', foto: 'https://cdn-icons-png.flaticon.com/512/4140/4140047.png' },
-    { id: '3', nome: 'Lucas Martins', faixa: 'Preta', categoria: 'Adulto', foto: 'https://cdn-icons-png.flaticon.com/512/4140/4140048.png' },
-    { id: '4', nome: 'Ana Clara', faixa: 'Amarela', categoria: 'Infantil', foto: 'https://cdn-icons-png.flaticon.com/512/149/149071.png' },
-    { id: '5', nome: 'Pedro Henrique', faixa: 'Azul', categoria: 'Juvenil', foto: 'https://cdn-icons-png.flaticon.com/512/4140/4140047.png' },
-  ];
+export default function DetalhesAluno() {
+  const { id } = useLocalSearchParams(); 
+  const [aluno, setAluno] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function carregarAluno() {
+      try {
+       const dados = await adminService.listarAlunos();
+       setAluno(dados.find(a => a.id === parseInt(id))); 
+      } catch (error) {
+        console.error(error);
+        setAluno(MOCK_ALUNOS);
+      } finally {
+        setLoading(false);
+      }
+    }
+    carregarAluno();
+  }, [id]);
+
+  if (loading) {
+    return <ActivityIndicator size="large" color="#FFD700" style={{ flex: 1, backgroundColor: '#0A1128' }} />;
+  }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.titulo}>GESTÃO DE ALUNOS</Text>
-      <Text style={styles.subtitulo}>Total: 98 atletas ativos</Text>
-
-      <FlatList
-        data={alunos}
-        keyExtractor={item => item.id}
-        showsVerticalScrollIndicator={false}
-        renderItem={({ item }) => (
-          <TouchableOpacity style={styles.card}>
-            <Image source={{ uri: item.foto }} style={styles.foto} />
-            <View style={styles.info}>
-              <Text style={styles.nome}>{item.nome}</Text>
-              <Text style={styles.detalhes}>Faixa {item.faixa} • {item.categoria}</Text>
-            </View>
-          </TouchableOpacity>
-        )}
-      />
-    </View>
+    <ScrollView style={styles.container}>
+      <View style={styles.card}>
+        <Image source={{ uri: aluno?.fotoUrl }} style={styles.foto} />
+        <Text style={styles.nome}>{aluno?.nome}</Text>
+        <Text style={styles.info}>Faixa {aluno?.faixa} • {aluno?.categoria}</Text>
+        
+        <View style={styles.detalhes}>
+          <Text style={styles.label}>Escola: <Text style={styles.valor}>{aluno?.escola || 'Não informada'}</Text></Text>
+          <Text style={styles.label}>Bolsa Atleta: <Text style={styles.valor}>{aluno?.bolsa_atleta ? 'Sim' : 'Não'}</Text></Text>
+        </View>
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#0A1128', padding: 20 },
-  titulo: { color: '#FFF', fontSize: 24, fontWeight: 'bold', marginTop: 20 },
-  subtitulo: { color: '#AAA', fontSize: 16, marginBottom: 20 },
-  card: { backgroundColor: '#161F38', padding: 15, borderRadius: 12, flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
-  foto: { width: 60, height: 60, borderRadius: 30, marginRight: 15 },
-  info: { flex: 1 },
-  nome: { color: '#FFF', fontSize: 18, fontWeight: 'bold' },
-  detalhes: { color: '#888', fontSize: 14, marginTop: 4 }
+  card: { backgroundColor: '#161F38', padding: 20, borderRadius: 16, alignItems: 'center', marginTop: 20 },
+  foto: { width: 120, height: 120, borderRadius: 60, marginBottom: 15 },
+  nome: { color: '#FFF', fontSize: 24, fontWeight: 'bold' },
+  info: { color: '#FFD700', fontSize: 16, marginBottom: 20 },
+  detalhes: { width: '100%', marginTop: 10 },
+  label: { color: '#AAA', fontSize: 16, marginBottom: 10 },
+  valor: { color: '#FFF', fontWeight: 'bold' }
 });

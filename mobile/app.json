@@ -10,12 +10,15 @@
     "ios": {
       "supportsTablet": true
     },
-    "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "backgroundImage": "./src/assets/android-icon-background.png"
-      }
+    
+    "android": {       
+      "package": "com.engelteam.tkd",     
+      "adaptiveIcon": {           
+        "backgroundColor": "#E6F4FE",       
+        "backgroundImage": "./src/assets/android-icon-background.png"    
+      }      
     },
+
     "web": {
       "favicon": "./src/assets/favicon.png"
     }

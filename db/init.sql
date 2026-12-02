@@ -19,8 +19,6 @@ CREATE TABLE IF NOT EXISTS alunos (
     categoria VARCHAR(50),
     altura INTEGER,
     foto TEXT,
-    cidade VARCHAR(255),
-    estado CHAR(2),
     bolsa_atleta BOOLEAN DEFAULT FALSE,
     responsavel_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP

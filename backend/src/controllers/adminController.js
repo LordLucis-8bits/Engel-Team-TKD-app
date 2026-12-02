@@ -47,8 +47,8 @@ const adminController = {
     try {
       const dados = req.body;
 
-      if (!dados.nome || !dados.idade) {
-        return res.status(400).json({ error: 'Nome e idade são obrigatórios' });
+      if (!dados.nome || !dados.dataNascimento) {
+        return res.status(400).json({ error: 'Nome e data de nascimento são obrigatórios' });
       }
 
       dados.foto = req.file ? req.file.filename : 'default-photo-user.png';

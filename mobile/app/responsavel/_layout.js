@@ -29,6 +29,13 @@ export default function ResponsavelLayout() {
           tabBarIcon: ({ color }) => <Ionicons name="school" size={24} color={color} />
         }} 
       />
+      <Tabs.Screen
+        name="perfil"
+        options={{
+          title: 'Perfil',
+          tabBarIcon: ({ color }) => <Ionicons name="person" size={24} color={color} />
+        }}
+      />
     </Tabs>
   );
 }

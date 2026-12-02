@@ -7,22 +7,6 @@ const EstatisticaModel = {
         return parseInt(result.rows.at(0).total, 10);
     },
 
-    //Calcula a média geral de todos os alunos no ano especificado
-    //ex: ano = 2023, retorna a média geral de todos os alunos no ano de 2023
-    async buscarMediaEquipe(ano = new Date().getFullYear()) {
-        const query = `
-            SELECT AVG(media_aluno) as media
-            FROM (
-                SELECT AVG(media_geral) as media_aluno
-                FROM boletins
-                WHERE EXTRACT(YEAR FROM created_at) = $1
-                GROUP BY aluno_id
-            ) sub
-        `;
-        const result = await db.query(query, [ano]);
-        return Number(result.rows.at(0).media || 0).toFixed(1);
-    },
-
     async buscarTopFaltas(limit = 5) {
         const query = `
             SELECT a.nome, COUNT(p.id) as faltas
@@ -100,7 +84,7 @@ const EstatisticaModel = {
         const somaNotas = notas.reduce((acc, nota) => acc + nota, 0);
         const mediaAnual = Number((somaNotas / notas.length).toFixed(1));
 
-        // Cálculo da tendência (Meio do ano vs Final do ano)
+        //Cálculo da tendência (Meio do ano vs Final do ano)
         let tendencia = 'aguardando_final'; //Só tem um boletim lancado, então não dá pra comparar ainda
         let diferenca = 0;
 
@@ -117,7 +101,7 @@ const EstatisticaModel = {
             notas,
             faltas: rows.map(r => parseInt(r.faltas_escolares || 0, 10)),
             mediaAnual,
-            tendencia, // 'melhorou' | 'piorou' | 'manteve' | 'aguardando_final'
+            tendencia, //'melhorou' | 'piorou' | 'manteve' | 'aguardando_final'
             diferenca  //Ex: +1.5 ou -0.8
         };
     }

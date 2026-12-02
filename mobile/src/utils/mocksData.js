@@ -37,3 +37,9 @@ export const MOCK_DASHBOARD_ADMIN = {
     { nome: "Lucas Martins", faltas: 4 },
   ]
 };
+
+export const MOCK_PROFESSOR = {
+  nome: "Professora Juliana",
+  email: "professora@engel.com",
+  role: "Professora de Reforço"
+};

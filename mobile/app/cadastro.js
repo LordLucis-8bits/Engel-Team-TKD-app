@@ -3,28 +3,18 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingVi
 import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { authService } from '../src/services/authService'; 
 
 export default function Cadastro() {
-  const [cpf, setCpf] = useState('');
+  const [codigoConvite, setCodigoConvite] = useState('');
   const [nomePai, setNomePai] = useState('');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  function formatarCPF(texto) {
-    let valor = texto.replace(/\D/g, ''); 
-    if (valor.length > 11) valor = valor.slice(0, 11);
-    
-    valor = valor.replace(/(\d{3})(\d)/, '$1.$2');
-    valor = valor.replace(/(\d{3})(\d)/, '$1.$2');
-    valor = valor.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
-    
-    setCpf(valor);
-  }
-
   async function handleCadastro() {
-    if (!cpf || !nomePai || !email || !senha) {
+    if (!codigoConvite || !nomePai || !email || !senha) {
       Alert.alert('Atenção', 'Preencha todos os campos.');
       return;
     }
@@ -32,12 +22,18 @@ export default function Cadastro() {
     setLoading(true);
     try {
       const dados = await authService.cadastrarResponsavel({
-        cpf, nome_pai: nomePai, email_pai: email, senha_pai: senha
+        codigo_convite: codigoConvite,
+        nome_pai: nomePai,
+        email_pai: email,
+        senha_pai: senha
       });
 
       await AsyncStorage.setItem('@auth:token', dados.token);
       await AsyncStorage.setItem('@auth:role', dados.role);
-      await AsyncStorage.setItem('@auth:aluno_id', String(dados.aluno_id));
+      
+      if (dados.aluno_id) {
+        await AsyncStorage.setItem('@auth:aluno_id', String(dados.aluno_id));
+      }
 
       Alert.alert('Sucesso', 'Cadastro realizado!');
       router.push('/responsavel/meu-atleta');
@@ -60,18 +56,17 @@ export default function Cadastro() {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <Text style={styles.title}>Primeiro Acesso</Text>
-          <Text style={styles.subtitle}>Digite o CPF do atleta para vincular sua conta.</Text>
+          <Text style={styles.subtitle}>Insira o código de convite que a engel team enviou para você.</Text>
         </View>
 
         <View style={styles.form}>
           <TextInput
             style={styles.input}
-            placeholder="CPF do Aluno"
+            placeholder="Código do Convite"
             placeholderTextColor="#888"
-            keyboardType="numeric"
-            value={cpf}
-            onChangeText={formatarCPF}
-            maxLength={14}
+            autoCapitalize="characters" 
+            value={codigoConvite}
+            onChangeText={setCodigoConvite}
           />
 
           <TextInput
@@ -176,7 +171,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   linkText: {
-    color: '#FFD700', // Dourado
+    color: '#FFD700',
     fontSize: 14,
     fontWeight: 'bold',
   },

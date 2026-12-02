@@ -27,20 +27,22 @@ const reforcoController = {
 
     async index(req, res) {
         try {
-            const { id } = req.params;
-            const responsavelId = req.user.role === 'responsavel' ? req.user.id : null;
+            const page = parseInt(req.query.page) || 1;
+            const limit = parseInt(req.query.limit) || 10;
+            const offset = (page - 1) * limit;
 
-            const aluno = await alunoModel.buscarAlunoPorId(id, responsavelId);
-            if (!aluno) {
-                return res.status(403).json({ error: 'Acesso negado. Este aluno não pertence a você.' });
-            }
-
-            const lista = await reforcoModel.listarPorAluno(id);
-            return res.json({ lista });
-
-        } catch (err) {
-            console.error('Erro ao listar reforço:', err);
-            return res.status(500).json({ error: 'Erro ao listar reforço', detalhes: err.message });
+            const query = `
+                SELECT r.*, a.nome as aluno_nome 
+                FROM reforcos r
+                JOIN alunos a ON r.aluno_id = a.id
+                ORDER BY r.data_lancamento DESC
+                LIMIT $1 OFFSET $2;
+            `;
+        
+            const result = await db.query(query, [limit, offset]);
+            res.json(result.rows);
+        } catch (err) {     
+            res.status(500).json({ error: 'Erro ao listar reforços' });   
         }
     }
 };

@@ -16,9 +16,24 @@ export const aulaService = {
         return response.data;
     },
 
-    buscarAlunosPorAulas: async (tipo_faixa) => {
-        const response = await api.get(`/aulas/alunos?tipo_faixa=${tipo_faixa}`);
+    criarAula: async (aulaData) => {
+        const response = await api.post('/aulas', aulaData);
         return response.data;
     },
+
+    atualizarAula: async (id, aulaData) => {
+        const response = await api.put(`/aulas/${id}`, aulaData);
+        return response.data;
+    },
+    
+    deletarAula: async (id) => {
+        const response = await api.delete(`/aulas/${id}`);
+        return response.data;
+    },
+
+    registrarPresenca: async (aulaId, presencaData) => {
+        const response = await api.post(`/aulas/${aulaId}/presencas`, presencaData);
+        return response.data;
+    }
     
 }

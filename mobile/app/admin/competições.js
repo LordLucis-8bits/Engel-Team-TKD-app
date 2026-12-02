@@ -1,29 +1,51 @@
-import React from 'react';
-import { View, Text, StyleSheet, FlatList } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, FlatList, ActivityIndicator } from 'react-native';
+import { api } from '../../src/services/api';
+import { MOCK_RANKING } from '../../src/utils/mockData';
 
-export default function Ranking() {
-  const ranking = [
-    { id: '1', nome: 'Lucas Martins', pontos: 350, posicao: '1º' },
-    { id: '2', nome: 'Maria Eduarda', pontos: 280, posicao: '2º' },
-    { id: '3', nome: 'João Pedro', pontos: 210, posicao: '3º' },
-    { id: '4', nome: 'Ana Clara', pontos: 150, posicao: '4º' },
-    { id: '5', nome: 'Pedro Henrique', pontos: 120, posicao: '5º' },
-  ];
+export default function Competicao() {
+  const [ranking, setRanking] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function carregarRanking() {
+      try {
+        const response = await api.get('/competicoes/ranking');
+        setRanking(response.data.length > 0 ? response.data : MOCK_RANKING);
+      } catch (error) {
+        console.error(error);
+        setRanking(MOCK_RANKING);
+      } finally {
+        setLoading(false);
+      }
+    }
+    carregarRanking();
+  }, []);
+
+  if (loading) {
+    return <ActivityIndicator size="large" color="#FFD700" style={{ flex: 1, backgroundColor: '#0A1128' }} />;
+  }
 
   return (
     <View style={styles.container}>
       <Text style={styles.titulo}>RANKING DE COMPETIÇÕES</Text>
-      <Text style={styles.subtitulo}>Temporada 2026</Text>
-
+      
       <FlatList
         data={ranking}
-        keyExtractor={item => item.id}
-        showsVerticalScrollIndicator={false}
-        renderItem={({ item }) => (
+        keyExtractor={(item) => String(item.id)}
+        renderItem={({ item, index }) => (
           <View style={styles.card}>
-            <Text style={styles.posicao}>{item.posicao}</Text>
-            <Text style={styles.nome}>{item.nome}</Text>
-            <Text style={styles.pontos}>{item.pontos} pts</Text>
+            <View style={styles.posicao}>
+              <Text style={styles.posicaoTexto}>{index + 1}º</Text>
+            </View>
+            <View style={styles.info}>
+              <Text style={styles.nome}>{item.nome}</Text>
+              <Text style={styles.detalhe}>{item.colocacao || 'Participante'}</Text>
+            </View>
+            <View style={styles.pontosContainer}>
+              <Text style={styles.pontos}>{item.total_pontos}</Text>
+              <Text style={styles.pontosLabel}>pts</Text>
+            </View>
           </View>
         )}
       />
@@ -33,10 +55,20 @@ export default function Ranking() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#0A1128', padding: 20 },
-  titulo: { color: '#FFF', fontSize: 24, fontWeight: 'bold', marginTop: 20 },
-  subtitulo: { color: '#AAA', fontSize: 16, marginBottom: 20 },
-  card: { backgroundColor: '#161F38', padding: 20, borderRadius: 12, flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
-  posicao: { fontSize: 24, fontWeight: 'bold', width: 40 },
-  nome: { color: '#FFF', fontSize: 18, fontWeight: 'bold', flex: 1 },
-  pontos: { color: '#FFD700', fontSize: 18, fontWeight: 'bold' }
+  titulo: { color: '#FFF', fontSize: 24, fontWeight: 'bold', textAlign: 'center', marginVertical: 20 },
+  card: { 
+    backgroundColor: '#161F38', padding: 15, borderRadius: 12, marginBottom: 12, 
+    flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#2A3A5C' 
+  },
+  posicao: { 
+    backgroundColor: '#FFD700', width: 40, height: 40, borderRadius: 20, 
+    justifyContent: 'center', alignItems: 'center', marginRight: 15 
+  },
+  posicaoTexto: { color: '#000', fontWeight: 'bold', fontSize: 18 },
+  info: { flex: 1 },
+  nome: { color: '#FFF', fontSize: 18, fontWeight: 'bold' },
+  detalhe: { color: '#AAA', fontSize: 14 },
+  pontosContainer: { alignItems: 'center' },
+  pontos: { color: '#25D366', fontSize: 22, fontWeight: 'bold' },
+  pontosLabel: { color: '#AAA', fontSize: 12 }
 });

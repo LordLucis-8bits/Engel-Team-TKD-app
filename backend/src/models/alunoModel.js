@@ -11,15 +11,13 @@ const AlunoModel = {
             categoria,
             altura,
             foto,
-            cidade,
-            estado,
             bolsa_atleta,
             responsavel_id,
         } = dados;
 
         const query = `
-            INSERT INTO alunos (nome, dataNascimento, sexo, faixa, tipoFaixa, categoria, altura, foto, cidade, estado, bolsa_atleta, responsavel_id)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+            INSERT INTO alunos (nome, dataNascimento, sexo, faixa, tipoFaixa, categoria, altura, foto, bolsa_atleta, responsavel_id)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
             RETURNING *;
         `;
 
@@ -31,9 +29,7 @@ const AlunoModel = {
             tipoFaixa || null,   
             categoria || null,   
             altura || null,
-            foto || 'default-photo-user.png',   
-            cidade || null,    
-            estado || null,   
+            foto || 'default-photo-user.png',
             bolsa_atleta ?? false, 
             responsavel_id || null,
         ];
@@ -85,15 +81,13 @@ const AlunoModel = {
             categoria,
             altura,
             foto,
-            cidade,
-            estado,
             bolsa_atleta,
         } = dadosAtualizados;
 
         const query = `
             UPDATE alunos SET nome = $1, dataNascimento = $2,sexo = $3, faixa = $4, tipoFaixa = $5, categoria = $6,
-            altura = $7, foto = $8, cidade = $9, estado = $10, bolsa_atleta = $11
-            WHERE id = $12 
+            altura = $7, foto = $8, bolsa_atleta = $10
+            WHERE id = $11
             RETURNING *;
         `;
 
@@ -106,8 +100,6 @@ const AlunoModel = {
             categoria,
             altura,
             foto,
-            cidade,
-            estado,
             bolsa_atleta,
             id,
         ];
