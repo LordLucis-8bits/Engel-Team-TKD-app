@@ -11,10 +11,15 @@ const ReforcoModel = {
     return result.rows[0];
   },
 
-  async listarPorAluno(aluno_id) {
-    const query = 'SELECT * FROM reforcos WHERE aluno_id = $1 ORDER BY data_lancamento DESC;';
-    const result = await db.query(query, [aluno_id]);
+  async listarPorAlunos(page = 1, limit = 10) {
+    const offset = (page - 1) * limit;
+    const result = await db.query(
+    `SELECT r.*, a.nome as aluno_nome 
+    FROM reforcos r 
+    JOIN alunos a ON r.aluno_id = a.id 
+    ORDER BY r.data_lancamento DESC
+    LIMIT $1 OFFSET $2`, [limit, offset])
     return result.rows;
-  }
+  },
 };
 module.exports = ReforcoModel;

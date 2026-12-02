@@ -1,6 +1,5 @@
 const jwt = require('jsonwebtoken');
 
-// Middleware para verificar token JWT
 function verificarToken(req, res, next) {
   try {
     const authHeader = req.headers.authorization;

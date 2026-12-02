@@ -8,15 +8,18 @@ const BoletimModel = {
 
     for (const nota of notas) {
       const query = `
-      INSERT INTO boletins (aluno_id, periodo, media_geral, faltas_escolares, foto_boletim)
-      VALUES ($1, $2, $3, $4, $5) RETURNING *;
+      INSERT INTO boletins (aluno_id, periodo, media_geral, faltas_escolares, ano_escolar, escola, foto_boletim)
+      VALUES ($1, $2, $3, $4, $5, $6, $7)
+      RETURNING *
       `;
       
       const result = await db.query(query, [
         aluno_id, 
-        nota.periodo,       
-        nota.media_geral,   
-        nota.faltas_escolares || 0,  
+        nota.periodo || null,     
+        nota.media_geral || null,  
+        nota.faltas_escolares || 0,
+        nota.ano_escolar || null,
+        nota.escola || null,  
         foto_boletim || null  
       ]);
       

@@ -7,11 +7,11 @@ const PERIODOS_VALIDOS = ['1º Semestre', '2º Semestre'];
 const boletimController = {
     async store(req, res) {
         try {       
-            const { aluno_id, periodo, media_geral, faltas_escolares } = req.body;  
+            const { aluno_id, periodo, media_geral, faltas_escolares, ano_escolar, escola } = req.body;  
             const foto_boletim = req.file ? req.file.filename : null;
 
-            if (!aluno_id || !periodo || media_geral === undefined) {      
-                return res.status(400).json({ error: 'Aluno, período e média geral são obrigatórios.' });          
+            if (!aluno_id || !periodo || !ano_escolar || !escola || media_geral === null || media_geral === '') {      
+                return res.status(400).json({ error: 'tais campos são obrigatórios.' });          
             }
       
             if (!PERIODOS_VALIDOS.includes(periodo)) {
@@ -22,7 +22,6 @@ const boletimController = {
                 return res.status(400).json({ error: 'A média geral deve estar entre 0 e 10.' });
             }
       
-            //Trava contra envio duplicado no mesmo ano
             const jaExiste = await boletimModel.verificarBoletimExistente(aluno_id, periodo);
             if (jaExiste) {
                 return res.status(400).json({ 
@@ -35,6 +34,8 @@ const boletimController = {
                 periodo,
                 media_geral,
                 faltas_escolares,
+                ano_escolar,
+                escola,
                 foto_boletim
             });
 

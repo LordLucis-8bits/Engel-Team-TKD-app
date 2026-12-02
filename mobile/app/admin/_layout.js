@@ -21,6 +21,10 @@ export default function AdminLayout() {
         name="competicoes" 
         options={{ title: 'Ranking', tabBarIcon: ({ color }) => <Ionicons name="trophy" size={24} color={color} /> }} 
       />
+      <Tabs.Screen 
+        name="relatorios" 
+        options={{ title: 'Relatorio', tabBarIcon: ({ color }) => <Ionicons name="settings" size={24} color={color} /> }} 
+      />
     </Tabs>
   );
 }

@@ -1,4 +1,4 @@
-const db = require('../config/db')
+const db = require('../config/db');
 
 const conviteModel = {
   async criarConvite(codigo, criadoPor, expiraEm) {

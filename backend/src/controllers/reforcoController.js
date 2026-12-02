@@ -1,5 +1,4 @@
 const reforcoModel = require('../models/reforcoModel');
-const alunoModel = require('../models/alunoModel'); 
 
 const reforcoController = {
     async store(req, res) {
@@ -27,20 +26,11 @@ const reforcoController = {
 
     async index(req, res) {
         try {
-            const page = parseInt(req.query.page) || 1;
-            const limit = parseInt(req.query.limit) || 10;
-            const offset = (page - 1) * limit;
+            const page = parseInt(req.query.page, 10) || 1;
+            const limit = parseInt(req.query.limit, 10) || 10;
 
-            const query = `
-                SELECT r.*, a.nome as aluno_nome 
-                FROM reforcos r
-                JOIN alunos a ON r.aluno_id = a.id
-                ORDER BY r.data_lancamento DESC
-                LIMIT $1 OFFSET $2;
-            `;
-        
-            const result = await db.query(query, [limit, offset]);
-            res.json(result.rows);
+            const reforcos = await reforcoModel.listarPorAlunos(page, limit);
+            return res.json({ reforcos });
         } catch (err) {     
             res.status(500).json({ error: 'Erro ao listar reforços' });   
         }

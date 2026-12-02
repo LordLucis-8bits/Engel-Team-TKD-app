@@ -21,7 +21,7 @@ const alunoController = {
   
   async listarMeusFilhos(req, res) {
     try {
-      const filhos = await alunoModel.listarPorResponsavel(req.user.id);
+      const filhos = await alunoModel.buscarPorResponsavel(req.user.id);
         
       if (!filhos || filhos.length === 0) {
         return res.status(404).json({ error: 'Nenhum atleta vinculado a este responsável.' });

@@ -1,5 +1,7 @@
 const db = require('../config/db');
 
+const formatarMedia = (valor) => Number(Number(valor || 0).toFixed(1));
+
 const EstatisticaModel = {
     async buscarTotalAlunos() {
         const query = 'SELECT COUNT(*) as total FROM alunos';
@@ -7,37 +9,38 @@ const EstatisticaModel = {
         return parseInt(result.rows.at(0).total, 10);
     },
 
-    async buscarTopFaltas(limit = 5) {
+    async buscarEvolucaoSemestralEquipe(ano = new Date().getFullYear()) {
         const query = `
-            SELECT a.nome, COUNT(p.id) as faltas
-            FROM presencas p
-            JOIN alunos a ON a.id = p.aluno_id
-            WHERE p.presente = false
-            GROUP BY a.nome
-            ORDER BY faltas DESC
-            LIMIT $1
+            SELECT 
+            eriodo, 
+            AVG(media_geral) AS media
+            FROM boletins
+            WHERE EXTRACT(YEAR FROM created_at) = $1
+            GROUP BY periodo
+            ORDER BY periodo ASC;
         `;
-        const result = await db.query(query, [limit]);
-        return result.rows.map(row => ({
-            nome: row.nome,
-            faltas: parseInt(row.faltas, 10)
-        }));
+        
+        const { rows } = await db.query(query, [ano]);
+        
+        return {
+            labels: rows.map(r => r.periodo),
+            valores: rows.map(r => formatarMedia(r.media)) 
+        };
     },
 
-    //Calcula a média anual de cada aluno, considerando se enviou 1 boletim (parcial) ou 2 boletins (ano fechado)
     async buscarMediaAnualPorAluno(ano = new Date().getFullYear()) {
         const query = `
             SELECT 
-                a.id AS aluno_id,
-                a.nome AS aluno_nome,
-                a.faixa,
-                COUNT(b.id) AS boletins_enviados, -- Mostra se enviou 1 (parcial) ou 2 (ano fechado)
-                COALESCE(AVG(b.media_geral), 0) AS media_final_ano,
-                COALESCE(SUM(b.faltas_escolares), 0) AS total_faltas_ano      
+            a.id AS aluno_id,
+            a.nome AS aluno_nome,
+            a.faixa,
+            COUNT(b.id) AS boletins_enviados,
+            COALESCE(AVG(b.media_geral), 0) AS media_final_ano,
+            COALESCE(SUM(b.faltas_escolares), 0) AS total_faltas_ano      
             FROM alunos a 
-            LEFT JOIN boletins b       
-                ON a.id = b.aluno_id 
-                AND EXTRACT(YEAR FROM b.created_at) = $1
+            LEFT JOIN boletins b        
+            ON a.id = b.aluno_id 
+            AND EXTRACT(YEAR FROM b.created_at) = $1
             GROUP BY a.id, a.nome, a.faixa
             ORDER BY media_final_ano DESC, a.nome ASC
         `;
@@ -50,42 +53,40 @@ const EstatisticaModel = {
             faixa: row.faixa,
             boletins_enviados: parseInt(row.boletins_enviados, 10),
             status_ano: parseInt(row.boletins_enviados, 10) >= 2 ? 'Fechado' : 'Parcial',
-            media_final_ano: Number(Number(row.media_final_ano).toFixed(1)),
+            media_final_ano: formatarMedia(row.media_final_ano), 
             total_faltas_ano: parseInt(row.total_faltas_ano, 10)
         }));
     },
-
-    //Gráfico comparando Meio do Ano vs Final do Ano 
+ 
     async buscarDadosGraficoAluno(alunoId, ano = new Date().getFullYear()) {
         const query = `
-            SELECT 
-                periodo,
-                media_geral,
-                faltas_escolares
+            SELECT periodo, media_geral, faltas_escolares
             FROM boletins
             WHERE aluno_id = $1 
-              AND EXTRACT(YEAR FROM created_at) = $2
+            AND EXTRACT(YEAR FROM created_at) = $2
             ORDER BY created_at ASC
             LIMIT 2
         `;
+
         const { rows } = await db.query(query, [alunoId, ano]);
 
         if (rows.length === 0) {
             return {
                 temDados: false,
                 labels: ['Sem boletim'],
-                notas: Array(1).fill(0),
-                faltas: Array(1).fill(0),
-                mediaAnual: 0
+                notas: [0],
+                faltas: [0],
+                mediaAnual: 0,
+                tendencia: 'sem_dados',
+                diferenca: 0
             };
         }
 
         const notas = rows.map(r => Number(r.media_geral || 0));
         const somaNotas = notas.reduce((acc, nota) => acc + nota, 0);
-        const mediaAnual = Number((somaNotas / notas.length).toFixed(1));
+        const mediaAnual = formatarMedia(somaNotas / notas.length); 
 
-        //Cálculo da tendência (Meio do ano vs Final do ano)
-        let tendencia = 'aguardando_final'; //Só tem um boletim lancado, então não dá pra comparar ainda
+        let tendencia = 'aguardando_final'; 
         let diferenca = 0;
 
         if (notas.length >= 2) {
@@ -101,8 +102,8 @@ const EstatisticaModel = {
             notas,
             faltas: rows.map(r => parseInt(r.faltas_escolares || 0, 10)),
             mediaAnual,
-            tendencia, //'melhorou' | 'piorou' | 'manteve' | 'aguardando_final'
-            diferenca  //Ex: +1.5 ou -0.8
+            tendencia,
+            diferenca
         };
     }
 };

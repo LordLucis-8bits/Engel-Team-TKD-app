@@ -29,7 +29,7 @@ const authController = {
         nome_pai, 
         email_pai, 
         senha_pai,
-        aluno //o objeto aluno deve conter os dados do aluno a ser cadastrado
+        aluno
       } = req.body;
 
       if (!codigo || !nome_pai || !email_pai || !senha_pai) {  

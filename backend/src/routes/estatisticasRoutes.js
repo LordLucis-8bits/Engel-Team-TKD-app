@@ -7,6 +7,6 @@ const verificarAdmin = require('../middleware/verificarAdmin');
 router.use(auth);
 
 router.get('/geral', verificarAdmin, estatisticaController.dashboardAdmin);
-router.get('/aluno/:alunoId', estatisticaController.desempenhoAluno);
+router.get('/aluno/:id', estatisticaController.desempenhoAluno);
 
 module.exports = router;

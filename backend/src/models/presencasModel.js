@@ -71,7 +71,7 @@ const presencasModel = {
         const presencas = parseInt(dados.presencas || 0, 10);
 
         //Regra: 10 aulas no mês. Cada falta desconta 10% (1 falta = 90%, 4 faltas = 60%, etc.)
-        // Math.max(0, ...) evita porcentagem negativa caso o aluno falte mais de 10 vezes
+        //Math.max(0, ...) evita porcentagem negativa caso o aluno falte mais de 10 vezes
         const porcentagem = Math.max(0, ((AULAS_NO_MES - faltas) / AULAS_NO_MES) * 100);
 
         return {         
