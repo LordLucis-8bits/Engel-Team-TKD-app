@@ -34,11 +34,9 @@ export default function DashboardAdmin() {
     );
   }
 
-  // Garante que os dados do gráfico existam (evita erro se a API vier vazia)
   const labelsGrafico = dados.evolucaoEquipe?.labels || ["Sem dados"];
   const valoresGrafico = dados.evolucaoEquipe?.valores || [0];
-  
-  // Pega a lista de alunos do rendimento anual
+ 
   const listaAlunos = dados.rendimentoAnual || [];
 
   return (
@@ -48,7 +46,6 @@ export default function DashboardAdmin() {
         <Text style={styles.headerSubtitle}>Visão Geral da Equipe</Text>
       </View>
 
-      {/* Cards de Resumo */}
       <View style={styles.row}>
         <View style={styles.cardHalf}>
           <Text style={styles.cardNumero}>{dados.totalAlunos || 0}</Text>
@@ -61,7 +58,6 @@ export default function DashboardAdmin() {
         </View>
       </View>
 
-      {/* Gráfico de Evolução */}
       <View style={styles.cardGrafico}>
         <Text style={styles.tituloGrafico}>EVOLUÇÃO DAS NOTAS (EQUIPE)</Text>
         <LineChart
@@ -88,7 +84,6 @@ export default function DashboardAdmin() {
         />
       </View>
 
-      {/* Lista de Rendimento Anual (Substitui o Top 5 Faltas para mostrar os dados reais) */}
       <View style={styles.cardFaltas}>
         <Text style={styles.tituloFaltas}>RENDIMENTO ANUAL POR ALUNO</Text>
         

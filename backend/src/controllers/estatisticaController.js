@@ -1,4 +1,4 @@
-const EstatisticaModel = require('../models/estatisticaModel');
+const estatisticaModel = require('../models/estatisticaModel');
 const alunoModel = require('../models/alunoModel'); 
 
 const estatisticaController = {
@@ -7,9 +7,9 @@ const estatisticaController = {
             const ano = req.query.ano || new Date().getFullYear();
     
             const [totalAlunos, evolucaoEquipe, rendimentoAnual] = await Promise.all([
-                EstatisticaModel.EstatisticaModel(),
-                EstatisticaModel.buscarEvolucaoSemestralEquipe(ano),
-                EstatisticaModel.buscarMediaAnualPorAluno(ano)
+                estatisticaModel.buscarTotalAlunos(),
+                estatisticaModel.buscarEvolucaoSemestralEquipe(ano),
+                estatisticaModel.buscarMediaAnualPorAluno(ano)
             ]);
 
             return res.json({
