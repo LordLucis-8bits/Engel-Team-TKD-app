@@ -76,7 +76,7 @@ const authController = {
       const token = jwt.sign(
         { id: novoResponsavel.id, role: 'responsavel' },
         process.env.JWT_SECRET,
-        { expiresIn: '7d' }
+        { expiresIn: '3d' }
       );
 
       return res.status(201).json({ 

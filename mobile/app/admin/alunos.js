@@ -68,7 +68,8 @@ export default function AlunosAdmin() {
             
             <View style={styles.info}>
               <Text style={styles.nome}>{item.nome}</Text>
-              <Text style={styles.detalhes}>Faixa {item.faixa} • {item.tipoFaixa} • {item.categoria} </Text>
+              <Text style={styles.detalhes}>Faixa {item.faixa} • Tipo de Faixa {item.tipoFaixa} • Categoria {item.categoria}</Text>
+              <Text style={styles.detalhes}>Faixa {item.altura} • Data de Nascimento{item.dataNascimento} • Sexo {item.sexo}</Text>
               {item.bolsa_atleta && (<Text style={styles.bolsa}>Bolsa Atleta</Text>)}
             </View>
             

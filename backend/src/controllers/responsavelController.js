@@ -28,28 +28,18 @@ const responsavelController = {
 
   async update(req, res) {
     try {
-      const { id } = req.params;
-      const dadosAtualizados = req.body;
-
-      const responsavelAtualizado = await responsavelModel.atualizar(id, dadosAtualizados);
+      const id = req.user.id;
+      const { nome, email } = req.body;  
       
-      if (!responsavelAtualizado) {
-        return res.status(404).json({ 
-          error: 'Responsável não encontrado para atualização' 
-        });
+      const atualizado = await responsavelModel.atualizar(id, { nome, email });
+      if (!atualizado) {
+        return res.status(404).json({ error: 'Responsável não encontrado' });
       }
-
-      delete responsavelAtualizado.id;
-
-      const responsavelFormatado = formatarAluno(responsavelAtualizado);
-      return res.json(responsavelFormatado);
       
+      return res.json(atualizado);
     } catch (err) {
       console.error('Erro ao atualizar responsável:', err);
-      return res.status(500).json({ 
-        error: 'Erro ao atualizar responsável',
-        detalhes: process.env.NODE_ENV === 'development' ? err.message : undefined 
-      });
+      return res.status(500).json({ error: 'Erro ao atualizar responsável' });
     }
   }
 }

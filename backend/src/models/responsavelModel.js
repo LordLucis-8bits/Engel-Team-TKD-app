@@ -1,30 +1,36 @@
-const db = require("../config/db");
+const db = require('../config/db');
 
-const ReforcoModel = {
-  async adicionarReforco(dados) {
-    const { aluno_id, professor_id, materia, evolucao } = dados;
-    const query = `
-      INSERT INTO reforcos (aluno_id, professor_id, materia, evolucao)
-      VALUES ($1, $2, $3, $4) 
-      RETURNING *;
-    `;
-    const result = await db.query(query, [aluno_id, professor_id, materia, evolucao]);
-    return result.rows.at(0);
+const ResponsavelModel = {
+
+  async cadastrar({ nome, email, senha, role }) {
+    const result = await db.query(
+      `INSERT INTO users (nome, email, senha, role)
+       VALUES ($1, $2, $3, $4)
+       RETURNING id, nome, email, role;`,
+      [nome, email, senha, role]
+    );
+    return result.rows[0];
   },
+  
+  async buscarPorId(id) {
+    const result = await db.query('SELECT id, nome, email, role FROM users WHERE id = $1;', [id]);
+    return result.rows[0] || null
+  },
+  
+  async atualizar(id, { nome, email }) {
+    const result = await db.query(`
+      UPDATE users SET nome = COALESCE($1, nome), email = COALESCE($2, email)
+      WHERE id = $3 RETURNING id, nome, email, role;
+    `,
+    [nome, email, id]
+  );
+  return result.rows[0] || null;
+},
 
-  async listarPorAluno(aluno_id) {
-    const query = `
-      SELECT 
-        r.*,
-        u.nome AS professor_nome
-      FROM reforcos r
-      LEFT JOIN users u ON r.professor_id = u.id
-      WHERE r.aluno_id = $1 
-      ORDER BY r.data_lancamento DESC, r.id DESC;
-    `;
-    const result = await db.query(query, [aluno_id]);
-    return result.rows;
-  }
+  async buscarPorEmail(email) {
+    const result = await db.query('SELECT * FROM users WHERE email = $1;', [email]);
+    return result.rows[0] || null;
+  },
 };
 
-module.exports = ReforcoModel;
+module.exports = ResponsavelModel;

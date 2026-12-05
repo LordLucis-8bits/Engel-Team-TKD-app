@@ -17,7 +17,7 @@ function verificarToken(req, res, next) {
     next();
 
   } catch (error) {
-    return res.status(403).json({ error: 'Token inválido ou expirado' });
+    return res.status(401).json({ error: 'Token inválido ou expirado' });
   }
 };
 

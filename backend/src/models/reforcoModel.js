@@ -5,21 +5,26 @@ const ReforcoModel = {
     const { aluno_id, professor_id, materia, evolucao } = dados;
     const query = `
       INSERT INTO reforcos (aluno_id, professor_id, materia, evolucao)
-      VALUES ($1, $2, $3, $4) RETURNING *;
+      VALUES ($1, $2, $3, $4) 
+      RETURNING *;
     `;
     const result = await db.query(query, [aluno_id, professor_id, materia, evolucao]);
-    return result.rows[0];
+    return result.rows.at(0);
   },
 
-  async listarPorAlunos(page = 1, limit = 10) {
-    const offset = (page - 1) * limit;
-    const result = await db.query(
-    `SELECT r.*, a.nome as aluno_nome 
-    FROM reforcos r 
-    JOIN alunos a ON r.aluno_id = a.id 
-    ORDER BY r.data_lancamento DESC
-    LIMIT $1 OFFSET $2`, [limit, offset])
+  async listarPorAluno(aluno_id) {
+    const query = `
+      SELECT 
+      r.*,
+      u.nome AS professor_nome
+      FROM reforcos r
+      LEFT JOIN users u ON r.professor_id = u.id
+      WHERE r.aluno_id = $1 
+      ORDER BY r.data_lancamento DESC, r.id DESC;
+    `;
+    const result = await db.query(query, [aluno_id]);
     return result.rows;
-  },
+  }
 };
+
 module.exports = ReforcoModel;

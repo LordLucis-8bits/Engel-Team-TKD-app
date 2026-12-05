@@ -11,7 +11,7 @@ export default function Competicao() {
     async function carregarRanking() {
       try {
         const response = await competicaoService.listarRanking();
-        setRanking(response.data.length > 0 ? response.data : MOCK_RANKING);
+        setRanking(response.data);
       } catch (error) {
         console.error(error);
         setRanking(MOCK_RANKING);

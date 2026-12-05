@@ -14,12 +14,12 @@ const conviteModel = {
   async listarConvites() {
     const query = `
       SELECT 
-        c.id, 
-        c.codigo, 
-        c.usado, 
-        c.expira_em, 
-        c.created_at,
-        u.nome AS usado_por_nome
+      c.id, 
+      c.codigo, 
+      c.usado, 
+      c.expira_em, 
+      c.created_at,
+      u.nome AS usado_por_nome
       FROM convites c
       LEFT JOIN users u ON c.usado_por = u.id
       ORDER BY c.created_at DESC
