@@ -12,11 +12,7 @@ const estatisticaController = {
                 estatisticaModel.buscarMediaAnualPorAluno(ano)
             ]);
 
-            return res.json({
-                totalAlunos,
-                evolucaoEquipe, 
-                rendimentoAnual 
-            });
+            return res.json({ totalAlunos, evolucaoEquipe, rendimentoAnual });
         } catch (err) {
             console.error('Erro ao buscar dashboard admin:', err);
             return res.status(500).json({ error: 'Erro ao buscar estatísticas gerais' });
@@ -34,7 +30,7 @@ const estatisticaController = {
                 return res.status(403).json({ error: 'Acesso negado. Aluno não encontrado ou não pertence a você.' });
             }
 
-            const dados = await EstatisticaModel.buscarDadosGraficoAluno(id, ano);
+            const dados = await estatisticaModel.buscarDadosGraficoAluno(id, ano);
             
             return res.json({
                 aluno_nome: aluno.nome,

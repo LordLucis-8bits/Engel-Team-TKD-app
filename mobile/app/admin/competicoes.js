@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, FlatList, ActivityIndicator } from 'react-native';
-import { api } from '../../src/services/api';
 import { MOCK_RANKING } from '../../src/utils/mockData';
+import { competicaoService } from '../../src/services/competicaoService';
 
 export default function Competicao() {
   const [ranking, setRanking] = useState([]);
@@ -10,7 +10,7 @@ export default function Competicao() {
   useEffect(() => {
     async function carregarRanking() {
       try {
-        const response = await api.get('/competicoes/ranking');
+        const response = await competicaoService.listarRanking();
         setRanking(response.data.length > 0 ? response.data : MOCK_RANKING);
       } catch (error) {
         console.error(error);
@@ -23,7 +23,7 @@ export default function Competicao() {
   }, []);
 
   if (loading) {
-    return <ActivityIndicator size="large" color="#FFD700" style={{ flex: 1, backgroundColor: '#0A1128' }} />;
+    return <ActivityIndicator size="large" color="#00ff15" style={{ flex: 1, backgroundColor: '#0A1128' }} />;
   }
 
   return (
@@ -57,8 +57,8 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#0A1128', padding: 20 },
   titulo: { color: '#FFF', fontSize: 24, fontWeight: 'bold', textAlign: 'center', marginVertical: 20 },
   card: { 
-    backgroundColor: '#161F38', padding: 15, borderRadius: 12, marginBottom: 12, 
-    flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#2A3A5C' 
+    backgroundColor: '#161F38', padding: 15, borderRadius: 12, 
+    marginBottom: 12, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#2A3A5C' 
   },
   posicao: { 
     backgroundColor: '#FFD700', width: 40, height: 40, borderRadius: 20, 

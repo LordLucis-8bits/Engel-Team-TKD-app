@@ -32,7 +32,7 @@ export default function Boletim() {
   if (loading) {
     return (
       <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
-        <ActivityIndicator size="large" color="#FFD700" />
+        <ActivityIndicator size="large" color="#15ff00" />
       </View>
     );
   }
@@ -93,11 +93,11 @@ export default function Boletim() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#0A1128', padding: 20 },
   titulo: { color: '#FFF', fontSize: 24, fontWeight: 'bold', textAlign: 'center', marginVertical: 20 },
-  cardResumo: { backgroundColor: '#161F38', padding: 20, borderRadius: 12, flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 },
+  cardResumo: { backgroundColor: '#0f359c', padding: 20, borderRadius: 12, flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 },
   resumoTexto: { color: '#FFF', fontSize: 16 },
   destaque: { color: '#25D366', fontWeight: 'bold', fontSize: 20 },
   alerta: { color: '#E63946', fontWeight: 'bold', fontSize: 20 },
-  cardGrafico: { backgroundColor: '#161F38', padding: 15, borderRadius: 12, marginBottom: 20, alignItems: 'center' },
+  cardGrafico: { backgroundColor: '#0b38b3', padding: 15, borderRadius: 12, marginBottom: 20, alignItems: 'center' },
   subtitulo: { color: '#FFF', fontSize: 16, fontWeight: 'bold', marginBottom: 10, alignSelf: 'flex-start' },
   botaoAnexar: { backgroundColor: '#25D366', padding: 18, borderRadius: 12, alignItems: 'center', marginBottom: 30 },
   textoBotao: { color: '#FFF', fontSize: 16, fontWeight: 'bold' }

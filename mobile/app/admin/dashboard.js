@@ -6,6 +6,17 @@ import { MOCK_DASHBOARD } from '../../src/utils/mockData';
 
 const screenWidth = Dimensions.get("window").width;
 
+const CORES = {
+  fundo: '#0B0E14',       
+  card: '#151A22',       
+  borda: '#1F2937',       
+  verde: '#00E676',       
+  azul: '#00B0FF',       
+  texto: '#FFFFFF',      
+  subtexto: '#8F9BB3',    
+  erro: '#FF4D4F'         
+};
+
 export default function DashboardAdmin() {
   const [dados, setDados] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -28,8 +39,8 @@ export default function DashboardAdmin() {
   if (loading || !dados) {
     return (
       <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
-        <ActivityIndicator size="large" color="#FFD700" />
-        <Text style={{ color: '#FFF', marginTop: 10 }}>Carregando painel...</Text>
+        <ActivityIndicator size="large" color={CORES.verde} />
+        <Text style={{ color: CORES.texto, marginTop: 10 }}>Carregando painel...</Text>
       </View>
     );
   }
@@ -52,7 +63,6 @@ export default function DashboardAdmin() {
           <Text style={styles.cardLabel}>Total de Alunos</Text>
         </View>
         <View style={styles.cardHalf}>
-          {/* Se não tiver presença média no banco, usa 85% de exemplo */}
           <Text style={styles.cardNumero}>85%</Text>
           <Text style={styles.cardLabel}>Presença Média</Text>
         </View>
@@ -65,19 +75,19 @@ export default function DashboardAdmin() {
             labels: labelsGrafico,
             datasets: [{ data: valoresGrafico }]
           }}
-          width={screenWidth - 40}
+          width={screenWidth - 60}
           height={220}
           yAxisLabel=""
           yAxisSuffix=""
           fromZero={true}
           chartConfig={{
-            backgroundColor: "#1A2238",
-            backgroundGradientFrom: "#1A2238",
-            backgroundGradientTo: "#1A2238",
+            backgroundColor: CORES.card,
+            backgroundGradientFrom: CORES.card,
+            backgroundGradientTo: CORES.card,
             decimalPlaces: 1,
-            color: (opacity = 1) => `rgba(255, 215, 0, ${opacity})`, // Dourado
-            labelColor: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
-            propsForDots: { r: "6", strokeWidth: "2", stroke: "#FFD700" }
+            color: (opacity = 1) => `rgba(0, 230, 118, ${opacity})`,
+            labelColor: (opacity = 1) => `rgba(143, 155, 179, ${opacity})`, 
+            propsForDots: { r: "6", strokeWidth: "2", stroke: CORES.verde }
           }}
           bezier
           style={{ marginVertical: 8, borderRadius: 16 }}
@@ -106,7 +116,7 @@ export default function DashboardAdmin() {
         ))}
 
         {listaAlunos.length === 0 && (
-          <Text style={{ color: '#888', textAlign: 'center', marginTop: 10 }}>
+          <Text style={{ color: CORES.subtexto, textAlign: 'center', marginTop: 10 }}>
             Nenhum boletim lançado neste ano.
           </Text>
         )}
@@ -116,22 +126,22 @@ export default function DashboardAdmin() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0A1128', padding: 20 },
+  container: { flex: 1, backgroundColor: CORES.fundo, padding: 20 },
   header: { marginBottom: 20, marginTop: 20 },
-  headerTitle: { color: '#FFF', fontSize: 24, fontWeight: 'bold' },
-  headerSubtitle: { color: '#AAA', fontSize: 16 },
+  headerTitle: { color: CORES.texto, fontSize: 24, fontWeight: 'bold' },
+  headerSubtitle: { color: CORES.subtexto, fontSize: 16 },
   row: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 },
-  cardHalf: { backgroundColor: '#161F38', borderRadius: 16, padding: 20, width: '48%', alignItems: 'center' },
-  cardNumero: { color: '#FFD700', fontSize: 32, fontWeight: 'bold' },
-  cardLabel: { color: '#AAA', fontSize: 14, textAlign: 'center', marginTop: 5 },
-  cardGrafico: { backgroundColor: '#161F38', borderRadius: 16, padding: 10, marginBottom: 20, alignItems: 'center' },
-  tituloGrafico: { color: '#FFF', fontSize: 14, fontWeight: 'bold', marginBottom: 10, alignSelf: 'flex-start' },
-  cardFaltas: { backgroundColor: '#161F38', borderRadius: 16, padding: 20, marginBottom: 20 },
-  tituloFaltas: { color: '#FFD700', fontSize: 16, fontWeight: 'bold', marginBottom: 15 },
-  linhaFalta: { flexDirection: 'row', alignItems: 'center', marginBottom: 15, borderBottomWidth: 1, borderBottomColor: '#2A3A5C', paddingBottom: 10 },
-  posicao: { color: '#FFF', fontWeight: 'bold', fontSize: 16, width: 30 },
-  nomeFalta: { color: '#FFF', fontSize: 16, fontWeight: 'bold' },
-  subtexto: { color: '#888', fontSize: 12, marginTop: 2 },
-  nota: { color: '#25D366', fontWeight: 'bold', fontSize: 18 },
-  subtextoFalta: { color: '#E63946', fontSize: 12, marginTop: 2 }
+  cardHalf: { backgroundColor: CORES.card, borderRadius: 16, padding: 20, width: '48%', alignItems: 'center', borderWidth: 1, borderColor: CORES.borda },
+  cardNumero: { color: CORES.verde, fontSize: 32, fontWeight: 'bold' },
+  cardLabel: { color: CORES.subtexto, fontSize: 14, textAlign: 'center', marginTop: 5 },
+  cardGrafico: { backgroundColor: CORES.card, borderRadius: 16, padding: 10, marginBottom: 20, alignItems: 'center', borderWidth: 1, borderColor: CORES.borda },
+  tituloGrafico: { color: CORES.texto, fontSize: 14, fontWeight: 'bold', marginBottom: 10, alignSelf: 'flex-start' },
+  cardFaltas: { backgroundColor: CORES.card, borderRadius: 16, padding: 20, marginBottom: 20, borderWidth: 1, borderColor: CORES.borda },
+  tituloFaltas: { color: CORES.azul, fontSize: 16, fontWeight: 'bold', marginBottom: 15 },
+  linhaFalta: { flexDirection: 'row', alignItems: 'center', marginBottom: 15, borderBottomWidth: 1, borderBottomColor: CORES.borda, paddingBottom: 10 },
+  posicao: { color: CORES.subtexto, fontWeight: 'bold', fontSize: 16, width: 30 },
+  nomeFalta: { color: CORES.texto, fontSize: 16, fontWeight: 'bold' },
+  subtexto: { color: CORES.subtexto, fontSize: 12, marginTop: 2 },
+  nota: { color: CORES.verde, fontWeight: 'bold', fontSize: 18 },
+  subtextoFalta: { color: CORES.erro, fontSize: 12, marginTop: 2 }
 });

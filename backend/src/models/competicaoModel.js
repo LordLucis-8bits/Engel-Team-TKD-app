@@ -11,7 +11,7 @@ const CompeticaoModel = {
     return result.rows[0];
   },
   
-  async listarPorAluno(alunoId, ano = new Date().getFullYear()) {
+  async listarCompeticaoPorAluno(alunoId, ano = new Date().getFullYear()) {
     const query = `
       SELECT 
       id,     

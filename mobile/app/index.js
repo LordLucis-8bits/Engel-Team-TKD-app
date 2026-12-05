@@ -101,7 +101,6 @@ export default function Login() {
             )}
           </TouchableOpacity>
 
-          {/* 2. O Botão de PRIMEIRO ACESSO só aparece se não estiver logado */}
           {!jaCadastrado && (
             <TouchableOpacity style={styles.linkButton} onPress={() => router.push('/cadastro')}>
               <Text style={styles.linkText}>Primeiro Acesso (CPF do Aluno)</Text>
@@ -115,12 +114,13 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000000' },
+  container: { flex: 1, backgroundColor: '#050505' },
   content: { flex: 1, justifyContent: 'center', paddingHorizontal: 30 },
   logoArea: { alignItems: 'center', marginBottom: 50 },
   logoImage: { width: 250, height: 150 },
   form: { width: '100%' },
-  input: { backgroundColor: '#161F38', color: '#FFF', borderRadius: 8, padding: 16, marginBottom: 16, fontSize: 16, borderWidth: 1, borderColor: '#2A3A5C',},
-  button: { backgroundColor: '#E63946', borderRadius: 8, padding: 16, alignItems: 'center', marginTop: 10, },
+  linkText: { color: '#00B0FF' },
+  input: { backgroundColor: '#00B0FF', color: '#FFF', borderRadius: 8, padding: 16, marginBottom: 16, fontSize: 16, borderWidth: 1, borderColor: '#2A3A5C',},
+  button: { backgroundColor: '#00cc22d5', borderRadius: 8, padding: 16, alignItems: 'center', marginTop: 10, },
   buttonText: { color: '#FFF', fontSize: 16, fontWeight: 'bold', letterSpacing: 1 },
 });

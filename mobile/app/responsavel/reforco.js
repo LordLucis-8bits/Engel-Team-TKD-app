@@ -32,7 +32,7 @@ export default function Reforco() {
   if (loading) {
     return (
       <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
-        <ActivityIndicator size="large" color="#FFD700" />
+        <ActivityIndicator size="large" color="#09ff00" />
         <Text style={{ color: '#FFF', marginTop: 10 }}>Buscando reforços...</Text>
       </View>
     );
@@ -68,11 +68,11 @@ export default function Reforco() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0A1128', padding: 20 },
+  container: { flex: 1, backgroundColor: '#072997', padding: 20 },
   titulo: { color: '#FFF', fontSize: 24, fontWeight: 'bold', textAlign: 'center', marginVertical: 20 },
   card: { 
     backgroundColor: '#161F38', padding: 20, borderRadius: 12, 
-    marginBottom: 15, borderLeftWidth: 4, borderLeftColor: '#FFD700' 
+    marginBottom: 15, borderLeftWidth: 4, borderLeftColor: '#15ff00' 
   },
   headerCard: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
   materia: { color: '#FFD700', fontSize: 18, fontWeight: 'bold' },

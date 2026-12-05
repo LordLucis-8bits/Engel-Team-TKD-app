@@ -1,56 +1,100 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, Image, ActivityIndicator, ScrollView } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { View, Text, StyleSheet, FlatList, Image, TouchableOpacity, ActivityIndicator, TextInput } from 'react-native';
+import { useRouter } from 'expo-router';
 import { adminService } from '../../src/services/adminService';
 import { MOCK_ALUNOS } from '../../src/utils/mockData';
 
-export default function DetalhesAluno() {
-  const { id } = useLocalSearchParams(); 
-  const [aluno, setAluno] = useState(null);
+export default function AlunosAdmin() {
+  const [alunos, setAlunos] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [busca, setBusca] = useState('');
+  const router = useRouter();
 
   useEffect(() => {
-    async function carregarAluno() {
+    async function carregarAlunos() {
       try {
-       const dados = await adminService.listarAlunos();
-       setAluno(dados.find(a => a.id === parseInt(id))); 
+        const dados = await adminService.listarAlunos();
+        setAlunos(dados);
       } catch (error) {
-        console.error(error);
-        setAluno(MOCK_ALUNOS);
+        console.error('Erro ao buscar alunos, usando mock:', error);
+        setAlunos(MOCK_ALUNOS); 
       } finally {
         setLoading(false);
       }
     }
-    carregarAluno();
-  }, [id]);
+    carregarAlunos();
+  }, []);
+
+  const alunosFiltrados = alunos.filter(a => 
+    a.nome.toLowerCase().includes(busca.toLowerCase())
+  );
 
   if (loading) {
-    return <ActivityIndicator size="large" color="#FFD700" style={{ flex: 1, backgroundColor: '#0A1128' }} />;
+    return (
+      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
+        <ActivityIndicator size="large" color="#00E676" />
+      </View>
+    );
   }
 
   return (
-    <ScrollView style={styles.container}>
-      <View style={styles.card}>
-        <Image source={{ uri: aluno?.fotoUrl }} style={styles.foto} />
-        <Text style={styles.nome}>{aluno?.nome}</Text>
-        <Text style={styles.info}>Faixa {aluno?.faixa} • {aluno?.categoria}</Text>
-        
-        <View style={styles.detalhes}>
-          <Text style={styles.label}>Escola: <Text style={styles.valor}>{aluno?.escola || 'Não informada'}</Text></Text>
-          <Text style={styles.label}>Bolsa Atleta: <Text style={styles.valor}>{aluno?.bolsa_atleta ? 'Sim' : 'Não'}</Text></Text>
-        </View>
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.titulo}>GESTÃO DE ALUNOS</Text>
+        <Text style={styles.subtitulo}>Total: {alunos.length} atletas</Text>
       </View>
-    </ScrollView>
+
+      <TextInput
+        style={styles.inputBusca}
+        placeholder="Buscar aluno pelo nome..."
+        placeholderTextColor="#8F9BB3"
+        value={busca}
+        onChangeText={setBusca}
+      />
+
+      <FlatList
+        data={alunosFiltrados}
+        keyExtractor={item => String(item.id)}
+        showsVerticalScrollIndicator={false}
+        renderItem={({ item }) => (
+          <TouchableOpacity 
+            style={styles.card}
+            onPress={() => router.push(`/admin/alunos/${item.id}`)}
+          >
+            <Image 
+              source={{ uri: item.fotoUrl || 'https://via.placeholder.com/150' }} 
+              style={styles.foto} 
+            />
+            
+            <View style={styles.info}>
+              <Text style={styles.nome}>{item.nome}</Text>
+              <Text style={styles.detalhes}>Faixa {item.faixa} • {item.tipoFaixa} • {item.categoria} </Text>
+              {item.bolsa_atleta && (<Text style={styles.bolsa}>Bolsa Atleta</Text>)}
+            </View>
+            
+            <Text style={{ color: '#00B0FF', fontSize: 20 }}>›</Text>
+          </TouchableOpacity>
+        )}
+        ListEmptyComponent={
+          <Text style={{ color: '#8F9BB3', textAlign: 'center', marginTop: 20 }}>
+            Nenhum aluno encontrado.
+          </Text>
+        }
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0A1128', padding: 20 },
-  card: { backgroundColor: '#161F38', padding: 20, borderRadius: 16, alignItems: 'center', marginTop: 20 },
-  foto: { width: 120, height: 120, borderRadius: 60, marginBottom: 15 },
-  nome: { color: '#FFF', fontSize: 24, fontWeight: 'bold' },
-  info: { color: '#FFD700', fontSize: 16, marginBottom: 20 },
-  detalhes: { width: '100%', marginTop: 10 },
-  label: { color: '#AAA', fontSize: 16, marginBottom: 10 },
-  valor: { color: '#FFF', fontWeight: 'bold' }
+  container: { flex: 1, backgroundColor: '#0B0E14', padding: 20 },
+  header: { marginTop: 20, marginBottom: 15 },
+  titulo: { color: '#FFF', fontSize: 24, fontWeight: 'bold' },
+  subtitulo: { color: '#8F9BB3', fontSize: 16, marginTop: 5 },
+  inputBusca: { backgroundColor: '#151A22', color: '#FFF', borderRadius: 8, padding: 12, marginBottom: 20, borderWidth: 1, borderColor: '#1F2937' },
+  card: { backgroundColor: '#151A22', padding: 15, borderRadius: 12, marginBottom: 12, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#1F2937' },
+  foto: { width: 60, height: 60, borderRadius: 30, marginRight: 15, borderWidth: 1, borderColor: '#1F2937' },
+  info: { flex: 1 },
+  nome: { color: '#FFF', fontSize: 18, fontWeight: 'bold' },
+  detalhes: { color: '#8F9BB3', fontSize: 14, marginTop: 4 },
+  bolsa: { color: '#00E676', fontSize: 12, fontWeight: 'bold', marginTop: 4 }
 });

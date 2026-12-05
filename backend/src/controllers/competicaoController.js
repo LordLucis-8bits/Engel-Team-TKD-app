@@ -28,7 +28,7 @@ const competicoesController = {
     }
   },
 
-  async buscarRanking(req, res) {
+  async listarRanking(req, res) {
     try {
       const ano = req.query.ano || new Date().getFullYear();
       const ranking = await competicaoModel.listarRanking(ano);
@@ -51,7 +51,7 @@ const competicoesController = {
         }
       }
 
-      const competicoes = await competicaoModel.listarPorAluno(alunoId, ano);
+      const competicoes = await competicaoModel.listarCompeticaoPorAluno(alunoId, ano);
       return res.json({ competicoes });
     } catch (err) {
       console.error('Erro ao listar competições do aluno:', err);

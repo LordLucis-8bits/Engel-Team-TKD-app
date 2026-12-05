@@ -48,7 +48,7 @@ export default function MeuAtleta() {
   if (loading) {
     return (
       <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
-        <ActivityIndicator size="large" color="#FFD700" />
+        <ActivityIndicator size="large" color="#00ff15" />
         <Text style={{ color: '#FFF', marginTop: 10 }}>Carregando atleta...</Text>
       </View>
     );
@@ -136,13 +136,13 @@ const styles = StyleSheet.create({
   },
   fotoAtleta: { width: 100, height: 100, borderRadius: 50, marginBottom: 10 },
   seloBolsa: {
-    backgroundColor: '#FFD700', paddingHorizontal: 10, paddingVertical: 5,
+    backgroundColor: '#1eff00', paddingHorizontal: 10, paddingVertical: 5,
     borderRadius: 20, position: 'absolute', top: 20, left: 20,
   },
   seloTexto: { color: '#000', fontWeight: 'bold', fontSize: 12 },
   nomeAtleta: { color: '#FFF', fontSize: 24, fontWeight: 'bold', marginTop: 10 },
   detalhesAtleta: { color: '#AAA', fontSize: 16, marginBottom: 10 },
-  badgePresenca: { backgroundColor: '#E63946', paddingHorizontal: 15, paddingVertical: 5, borderRadius: 20, marginTop: 10 },
+  badgePresenca: { backgroundColor: '#150d88', paddingHorizontal: 15, paddingVertical: 5, borderRadius: 20, marginTop: 10 },
   textoPresenca: { color: '#FFF', fontWeight: 'bold', fontSize: 14 },
   cardGrafico: {
     backgroundColor: '#161F38', borderRadius: 16, padding: 15,

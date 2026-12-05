@@ -9,9 +9,10 @@ const authRoutes = require('./src/routes/authRoutes');
 const adminRoutes = require('./src/routes/adminRoutes');
 const alunoRoutes = require('./src/routes/alunoRoutes');
 const aulaRoutes = require('./src/routes/aulaRoutes');
-const estatisticaRoutes = require('./src/routes/estatisticasRoutes');
+const estatisticaRoutes = require('./src/routes/estatisticaRoutes');
 const boletimRoutes = require('./src/routes/boletimRoutes');
 const competicaoRoutes = require('./src/routes/competicaoRoutes');
+const relatorioRoutes = require('./src/routes/relatorioRoutes');
 const reforcoRoutes = require('./src/routes/reforcoRoutes');
 
 app.use('/auth', authRoutes);
@@ -21,6 +22,7 @@ app.use('/aulas', aulaRoutes);
 app.use('/estatisticas', estatisticaRoutes);
 app.use('/boletins', boletimRoutes);
 app.use('/competicoes', competicaoRoutes);
+app.use('/relatorios', relatorioRoutes);
 app.use('/reforcos', reforcoRoutes);
 
 const PORT = process.env.PORT || 3000;

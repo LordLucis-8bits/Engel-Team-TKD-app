@@ -63,5 +63,5 @@ const styles = StyleSheet.create({
   },
   nome: { color: '#FFF', fontSize: 18, fontWeight: 'bold' },
   faixa: { color: '#AAA', fontSize: 14 },
-  seta: { color: '#FFD700', fontSize: 24, fontWeight: 'bold' }
+  seta: { color: '#00ff15', fontSize: 24, fontWeight: 'bold' }
 });

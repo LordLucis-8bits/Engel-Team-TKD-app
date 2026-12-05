@@ -3,11 +3,18 @@ import { Ionicons } from '@expo/vector-icons';
 
 export default function ResponsavelLayout() {
   return (
-    <Tabs screenOptions={{ tabBarStyle: { backgroundColor: '#161F38', borderTopColor: '#2A3A5C' },
-      tabBarActiveTintColor: '#FFD700',
-      tabBarInactiveTintColor: '#888',
-      headerShown: false 
-    }}>
+   <Tabs screenOptions={{ 
+    tabBarStyle: { 
+      backgroundColor: '#151A22', 
+      borderTopColor: '#1F2937', 
+      height: 60, 
+      paddingBottom: 10 
+    },
+
+    tabBarActiveTintColor: '#00E676',
+    tabBarInactiveTintColor: '#8F9BB3', 
+    headerShown: false 
+}}>
       <Tabs.Screen 
         name="meu-atleta" 
         options={{ 

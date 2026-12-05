@@ -1,40 +1,65 @@
-const alunoModel = require('../models/alunoModel');
-const EstatisticaModel = require('../models/estatisiticaModel');
-const presencasModel = require('../models/presencasModel');
-const reforcoModel = require('../models/reforcoModel');
-const competicaoModel = require('../models/competicaoModel');
+const db = require('../config/db');
+const estatisticaModel = require('../models/estatisticaModel');
 
 const relatorioController = {
-  async dossieAnualAluno(req, res) {
+  async gerarInformacaoAlunos(req, res) {
     try {
-      const { alunoId } = req.params;
+      const { id } = req.params;
       const ano = req.query.ano || new Date().getFullYear();
+      const alunoQuery = await db.query('SELECT * FROM alunos WHERE id = $1', [id]);
+      
+      if (alunoQuery.rows.length === 0) return res.status(404).json({ error: 'Aluno não encontrado' });
+      
+      const aluno = alunoQuery.rows[0];
+      
+      const estatisticas = await estatisticaModel.buscarDadosGraficoAluno(id, ano);
+      const treinoQuery = await db.query(`
+        SELECT 
+        COUNT(*) as total_aulas,
+        SUM(CASE WHEN presente = true THEN 1 ELSE 0 END) as presencas,
+        SUM(CASE WHEN presente = false THEN 1 ELSE 0 END) as faltas
+        FROM presencas WHERE aluno_id = $1
+      `, [id]);
+            
+      const treinos = treinoQuery.rows[0];
+      const porcentagemTreino = treinos.total_aulas > 0 
+      ? Math.round((treinos.presencas / treinos.total_aulas) * 100) : 100;
 
-      const aluno = await alunoModel.buscarAlunoPorId(alunoId);
-      if (!aluno) {
-        return res.status(404).json({ error: 'Aluno não encontrado.' });
-      }
+      const reforcoQuery = await db.query('SELECT * FROM reforcos WHERE aluno_id = $1 ORDER BY data_lancamento DESC LIMIT 1', [id]);
+      const reforco = reforcoQuery.rows[0] || null;
 
-      const [desempenhoEscolar, resumoPresenca, reforcos] = await Promise.all([
-        EstatisticaModel.buscarDadosGraficoAluno(alunoId, ano),
-        presencasModel.ResumoPresencaAluno(alunoId),
-        reforcoModel.listarPorAlunos(alunoId)
-      ]);
+      const dossie = {
+        aluno: { 
+          nome: aluno.nome,
+          faixa: aluno.faixa,
+          categoria: aluno.categoria,
+          escola: aluno.escola || 'Não informada',
+          ano_escolar: aluno.ano_escolar || 'Não informado'
+        },
 
-      return res.json({
-        ano,
-        geradoEm: new Date().toLocaleDateString('pt-BR'),
-        aluno,
-        desempenhoEscolar,
-        resumoPresenca,
-        reforcos,
-        competicaoModel,
-      });
+        escola: {
+          media_final: estatisticas.mediaAnual || 0,
+          tendencia: estatisticas.tendencia || 'sem_dados',  
+          diferenca: estatisticas.diferenca || 0                
+        },
+                
+        treinos: {     
+          porcentagem: porcentagemTreino,
+          faltas: parseInt(treinos.faltas || 0)
+        },
+                
+        reforco: {
+          materia: reforco?.materia || 'Geral',
+          evolucao: reforco?.evolucao || 'Nenhum lançamento no período.'
+        }
+      };
+      
+      return res.json(dossie);
     } catch (err) {
-      console.error('Erro ao consolidar relatório:', err);
-      return res.status(500).json({ error: 'Erro ao gerar dados do relatório.' });
+      console.error('Erro ao gerar relatório:', err);
+      return res.status(500).json({ error: 'Erro ao gerar relatório' });
     }
-  }
+  } 
 };
 
 module.exports = relatorioController;

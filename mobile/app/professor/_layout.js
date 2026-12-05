@@ -4,11 +4,17 @@ import { Ionicons } from '@expo/vector-icons';
 export default function ProfessorLayout() {
   return (
     <Tabs screenOptions={{ 
-      tabBarStyle: { backgroundColor: '#161F38', borderTopColor: '#2A3A5C', height: 60, paddingBottom: 10 },
-      tabBarActiveTintColor: '#FFD700', // Dourado
-      tabBarInactiveTintColor: '#888',
+      tabBarStyle: { 
+        backgroundColor: '#151A22', 
+        borderTopColor: '#1F2937', 
+        height: 60, 
+        paddingBottom: 10 
+      },
+      
+      tabBarActiveTintColor: '#00E676',
+      tabBarInactiveTintColor: '#8F9BB3',
       headerShown: false 
-    }}>
+      }}>
       <Tabs.Screen 
         name="alunos" 
         options={{ 

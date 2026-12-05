@@ -154,14 +154,14 @@ const styles = StyleSheet.create({
     borderColor: '#2A3A5C',
   },
   button: {
-    backgroundColor: '#E63946', 
+    backgroundColor: '#09caec', 
     borderRadius: 8,
     padding: 16,
     alignItems: 'center',
     marginTop: 10,
   },
   buttonText: {
-    color: '#FFF',
+    color: '#ffffff',
     fontSize: 16,
     fontWeight: 'bold',
     letterSpacing: 1,
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   linkText: {
-    color: '#FFD700',
+    color: '#00ff0d',
     fontSize: 14,
     fontWeight: 'bold',
   },
