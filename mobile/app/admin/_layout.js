@@ -14,16 +14,16 @@ export default function AdminLayout() {
         options={{ title: 'Dashboard', tabBarIcon: ({ color }) => <Ionicons name="stats-chart" size={24} color={color} /> }} 
       />
       <Tabs.Screen 
-        name="aulas" 
-        options={{ title: 'Aulas', tabBarIcon: ({ color }) => <Ionicons name="stats-chart" size={24} color={color} /> }} 
-      />
-      <Tabs.Screen 
         name="alunos" 
         options={{ title: 'Alunos', tabBarIcon: ({ color }) => <Ionicons name="people" size={24} color={color} /> }} 
       />
       <Tabs.Screen 
-        name="responsaveis" 
-        options={{ title: 'Responsaveis', tabBarIcon: ({ color }) => <Ionicons name="grid" size={24} color={color} /> }} 
+        name="aulas" 
+        options={{ title: 'Aulas', tabBarIcon: ({ color }) => <Ionicons name="calendar" size={24} color={color} /> }} 
+      />
+      <Tabs.Screen 
+        name="competicoes" 
+        options={{ title: 'Ranking', tabBarIcon: ({ color }) => <Ionicons name="trophy" size={24} color={color} /> }} 
       />
       <Tabs.Screen 
         name="relatorios" 

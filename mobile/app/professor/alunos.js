@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator }
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { alunoService } from '../../src/services/alunoService';
-import { MOCK_ALUNOS_PROFESSOR } from '../../src/utils/mocksDatas';
+import { MOCK_ALUNOS_PROFESSOR } from '../../src/utils/mocksData';
 
 export default function AlunosProfessor() {
   const router = useRouter();

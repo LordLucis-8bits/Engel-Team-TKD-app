@@ -33,11 +33,8 @@ export default function ProfessorLayout() {
         }} 
       />
 
-      <Tabs.Screen name="professor/[id]" options={{ href: null }} />
-      <Tabs.Screen name="professor/alunos" options={{ href: null }} />
-      <Tabs.Screen name="professor/lancar/[id]" options={{ href: null }} />
-      <Tabs.Screen name="professor/historico/[id].js" options={{ href: null }} />
-
+      <Tabs.Screen name="lancar/[id]" options={{ href: null }} />
+      <Tabs.Screen name="historico/[id]" options={{ href: null }} />
     </Tabs>
   );
 }
