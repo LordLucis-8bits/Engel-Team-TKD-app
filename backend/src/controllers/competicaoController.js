@@ -28,6 +28,23 @@ const competicoesController = {
     }
   },
 
+  async show(req, res) {
+    try {
+      const { id } = req.params; 
+      const competicao = await competicaoModel.buscarPorId(id);
+            
+      if (!competicao) {
+        return res.status(404).json({ error: 'Competição não encontrada' });
+      }
+            
+      return res.json({ competicao });
+
+    } catch (err) {
+      console.error('Erro ao buscar competição:', err);
+      return res.status(500).json({ error: 'Erro ao buscar competição' });
+    }
+  },
+
   async listarRanking(req, res) {
     try {
       const ano = req.query.ano || new Date().getFullYear();
@@ -41,23 +58,43 @@ const competicoesController = {
 
   async index(req, res) {
     try {
-      const { alunoId } = req.params;
+      const { id } = req.params;
       const ano = req.query.ano || new Date().getFullYear();
 
       if (req.user.role === 'responsavel') {
-        const aluno = await alunoModel.buscarAlunoPorId(alunoId);
+        const aluno = await alunoModel.buscarAlunoPorId(id);
+
         if (!aluno || aluno.responsavel_id !== req.user.id) {
           return res.status(403).json({ error: 'Acesso negado aos dados deste aluno.' });
         }
       }
 
-      const competicoes = await competicaoModel.listarCompeticaoPorAluno(alunoId, ano);
+      const competicoes = await competicaoModel.listarCompeticaoPorAluno(id, ano);
       return res.json({ competicoes });
+
     } catch (err) {
       console.error('Erro ao listar competições do aluno:', err);
       return res.status(500).json({ error: 'Erro ao buscar competições do aluno.' });
     }
-  }
+  },
+
+  async destroy(req, res) {
+    try {
+      const id = req.params.id;
+      const competicao = await competicaoModel.buscarPorId(id);
+      
+      if (!competicao) {
+        return res.status(404).json({ error: 'Competição não encontrada' });
+      }
+
+      await competicaoModel.excluirCompeticao(id);
+      res.json({ message: `Competição ${competicao.nome} deletada com sucesso` });
+    } catch (err) {
+      console.error('Erro ao deletar competição:', err);
+      res.status(500).json({ error: 'Erro ao deletar competição' });
+    }
+  },
+  
 };
 
 module.exports = competicoesController;

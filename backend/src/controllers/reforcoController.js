@@ -26,13 +26,30 @@ const reforcoController = {
 
     async index(req, res) {
         try {
-            const page = parseInt(req.query.page, 10) || 1;
-            const limit = parseInt(req.query.limit, 10) || 10;
+            const { id } = req.params; 
+            const reforcos = await reforcoModel.listarPorAluno(id);
+        
+            return res.json(reforcos); 
+        } catch (err) {  
+            console.error('Erro ao listar reforços:', err);
+            return res.status(500).json({ error: 'Erro ao listar reforços' });
+        }
+    },
 
-            const reforcos = await reforcoModel.listarPorAlunos(page, limit);
-            return res.json({ reforcos });
-        } catch (err) {     
-            res.status(500).json({ error: 'Erro ao listar reforços' });   
+    async destroy(req, res) {
+        try {
+            const { id } = req.params
+            const reforcoExistente = await reforcoModel.buscarPorId(id);
+
+            if (!reforcoExistente) {
+                return res.status(404).json({ error: 'Aula de reforço não encontrada' });
+            }
+
+            const reforco = await reforcoModel.excluirReforco(id);
+            return res.json({ message: 'Aula de reforço excluída com sucesso', reforco });
+        } catch (err) {
+            console.error('Erro ao excluir aula de reforço:', err);
+            return res.status(500).json({ error: 'Erro ao apagar a aula de reforço' });
         }
     }
 };

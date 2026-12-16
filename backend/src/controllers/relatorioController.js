@@ -1,8 +1,28 @@
 const db = require('../config/db');
 const estatisticaModel = require('../models/estatisticaModel');
+const competicaoModel = require('../models/competicaoModel');
 
 const relatorioController = {
-  async gerarInformacaoAlunos(req, res) {
+  
+  async gerarDossieEquipe(req, res) {
+    try {
+      const ano = req.query.ano || new Date().getFullYear();
+
+      const totalAlunos = await estatisticaModel.buscarTotalAlunos();
+      const rendimento = await estatisticaModel.buscarMediaAnualPorAluno(ano);
+      const resumoCompeticoes = await competicaoModel.resumoCompeticoesEquipe(ano);
+
+      return res.json({
+        totalAlunos,
+        rendimento,
+        resumoCompeticoes 
+      });
+    } catch (err) {
+      res.status(500).json({ error: 'Erro ao gerar dossiê da equipe.' });
+    }
+  },
+
+  async gerarDossieAluno(req, res) {
     try {
       const { id } = req.params;
       const ano = req.query.ano || new Date().getFullYear();
@@ -28,6 +48,8 @@ const relatorioController = {
       const reforcoQuery = await db.query('SELECT * FROM reforcos WHERE aluno_id = $1 ORDER BY data_lancamento DESC LIMIT 1', [id]);
       const reforco = reforcoQuery.rows[0] || null;
 
+      const competicoes = await competicaoModel.listarCompeticaoPorAluno(id, ano);
+
       const dossie = {
         aluno: { 
           nome: aluno.nome,
@@ -51,6 +73,11 @@ const relatorioController = {
         reforco: {
           materia: reforco?.materia || 'Geral',
           evolucao: reforco?.evolucao || 'Nenhum lançamento no período.'
+        },
+        
+        competicoes: {
+          total: competicoes.length,
+          historico: competicoes
         }
       };
       

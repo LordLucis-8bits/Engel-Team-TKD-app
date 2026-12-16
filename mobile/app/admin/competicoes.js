@@ -1,74 +1,71 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, FlatList, ActivityIndicator } from 'react-native';
-import { MOCK_RANKING } from '../../src/utils/mockData';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { MOCK_RANKING } from '../../src/utils/mocksData';
 import { competicaoService } from '../../src/services/competicaoService';
 
-export default function Competicao() {
-  const [ranking, setRanking] = useState([]);
+export default function CompeticoesAdmin() {
+  const router = useRouter();
+  const [competicoes, setCompeticoes] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function carregarRanking() {
+    async function carregar() {
       try {
-        const response = await competicaoService.listarRanking();
-        setRanking(response.data);
+        const response = competicaoService.listarRanking();
+        setCompeticoes(response);
       } catch (error) {
+        setCompeticoes(MOCK_RANKING);
         console.error(error);
-        setRanking(MOCK_RANKING);
       } finally {
         setLoading(false);
       }
     }
-    carregarRanking();
+    carregar();
   }, []);
 
-  if (loading) {
-    return <ActivityIndicator size="large" color="#00ff15" style={{ flex: 1, backgroundColor: '#0A1128' }} />;
-  }
+  if (loading) return <ActivityIndicator size="large" color="#FFD700" style={{ flex: 1, backgroundColor: '#0B0E14' }} />;
 
   return (
     <View style={styles.container}>
-      <Text style={styles.titulo}>RANKING DE COMPETIÇÕES</Text>
-      
+      <View style={styles.header}>
+        <Text style={styles.titulo}>COMPETIÇÕES</Text>
+      </View>
+
       <FlatList
-        data={ranking}
-        keyExtractor={(item) => String(item.id)}
-        renderItem={({ item, index }) => (
-          <View style={styles.card}>
-            <View style={styles.posicao}>
-              <Text style={styles.posicaoTexto}>{index + 1}º</Text>
-            </View>
+        data={competicoes}
+        keyExtractor={item => String(item.id)}
+        renderItem={({ item }) => (
+          <TouchableOpacity 
+            style={styles.card}
+            onPress={() => router.push(`/admin/competicao/${item.id}`)} 
+          >
             <View style={styles.info}>
-              <Text style={styles.nome}>{item.nome}</Text>
-              <Text style={styles.detalhe}>{item.colocacao || 'Participante'}</Text>
+              <Text style={styles.nome}>{item.nome_campeonato}</Text>
+              <Text style={styles.detalhes}>{item.aluno_nome || 'Aluno'} • {item.colocacao}º Lugar • {item.pontos} pts</Text>
             </View>
-            <View style={styles.pontosContainer}>
-              <Text style={styles.pontos}>{item.total_pontos}</Text>
-              <Text style={styles.pontosLabel}>pts</Text>
-            </View>
-          </View>
+            <Ionicons name="chevron-forward" size={20} color="#FFD700" />
+          </TouchableOpacity>
         )}
+        ListEmptyComponent={<Text style={styles.empty}>Nenhuma competição lançada.</Text>}
       />
+
+      <TouchableOpacity style={styles.botaoFlutuante} onPress={() => router.push('/admin/competicao/nova')}>
+        <Ionicons name="add" size={30} color="#0B0E14" />
+      </TouchableOpacity>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0A1128', padding: 20 },
-  titulo: { color: '#FFF', fontSize: 24, fontWeight: 'bold', textAlign: 'center', marginVertical: 20 },
-  card: { 
-    backgroundColor: '#161F38', padding: 15, borderRadius: 12, 
-    marginBottom: 12, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#2A3A5C' 
-  },
-  posicao: { 
-    backgroundColor: '#FFD700', width: 40, height: 40, borderRadius: 20, 
-    justifyContent: 'center', alignItems: 'center', marginRight: 15 
-  },
-  posicaoTexto: { color: '#000', fontWeight: 'bold', fontSize: 18 },
+  container: { flex: 1, backgroundColor: '#0B0E14', padding: 20 },
+  header: { marginTop: 20, marginBottom: 20 },
+  titulo: { color: '#FFF', fontSize: 24, fontWeight: 'bold' },
+  card: { backgroundColor: '#151A22', padding: 15, borderRadius: 12, marginBottom: 12, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#1F2937' },
   info: { flex: 1 },
   nome: { color: '#FFF', fontSize: 18, fontWeight: 'bold' },
-  detalhe: { color: '#AAA', fontSize: 14 },
-  pontosContainer: { alignItems: 'center' },
-  pontos: { color: '#25D366', fontSize: 22, fontWeight: 'bold' },
-  pontosLabel: { color: '#AAA', fontSize: 12 }
+  detalhes: { color: '#8F9BB3', fontSize: 14, marginTop: 4 },
+  empty: { color: '#8F9BB3', textAlign: 'center', marginTop: 20 },
+  botaoFlutuante: { position: 'absolute', bottom: 20, right: 20, backgroundColor: '#FFD700', width: 60, height: 60, borderRadius: 30, justifyContent: 'center', alignItems: 'center', elevation: 5 }
 });

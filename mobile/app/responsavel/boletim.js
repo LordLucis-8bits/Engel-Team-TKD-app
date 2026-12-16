@@ -1,104 +1,124 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions, ActivityIndicator, Alert } from 'react-native';
-import { BarChart } from 'react-native-chart-kit';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, Alert } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { alunoService } from '../../src/services/alunoService';
-import { MOCK_BOLETIM } from '../../src/utils/mocksData';
+import { boletimService } from '../../src/services/boletimService';
+import { BotaoFoto } from '../../src/components/BotaoFoto';
+import { escolherFoto } from '../../src/utils/fotoUtils';
 
-const screenWidth = Dimensions.get("window").width;
+export default function EnviarBoletim() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [foto, setFoto] = useState(null);
+  const [periodo, setPeriodo] = useState('1º Bimestre');
+  const [media, setMedia] = useState('');
+  const [faltas, setFaltas] = useState('');
 
-export default function Boletim() {
-  const [boletins, setBoletins] = useState([]);
-  const [loading, setLoading] = useState(true);
+  async function handleEscolherFoto() {
+    const novaFoto = await escolherFoto();
+    if (novaFoto) setFoto(novaFoto);
+  }
 
-  useEffect(() => {
-    async function carregarBoletim() {
-      try {
-        const alunoId = await AsyncStorage.getItem('@auth:aluno_id');
-        const dados = await alunoService.buscarBoletins(alunoId);
-        
-        setBoletins(dados.length > 0 ? dados : MOCK_BOLETIM);
-      } catch (error) {
-        Alert.alert("Erro", "Não foi possível carregar os boletins.");
-        setBoletins(MOCK_BOLETIM);
-      } finally {
-        setLoading(false);
-      }
+  async function handleSalvar() {
+    if (!media || !faltas) {
+      Alert.alert('Atenção', 'Preencha a média e as faltas.');
+      return;
     }
-    carregarBoletim();
-  
-  }, []);
 
-  if (loading) {
-    return (
-      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
-        <ActivityIndicator size="large" color="#15ff00" />
-      </View>
-    );
+    setLoading(true);
+    try {
+      const alunoId = await AsyncStorage.getItem('@auth:aluno_id');
+      const formData = new FormData();
+      formData.append('aluno_id', alunoId);
+      formData.append('periodo', periodo);
+      formData.append('media_geral', media);
+      formData.append('faltas_escolares', faltas);
+
+      if (foto) {
+        formData.append('foto_boletim', {
+          uri: foto.uri,
+          name: 'boletim.jpg',
+          type: 'image/jpeg',
+        });
+      }
+
+      await boletimService.cadastrarBoletim(formData);
+      Alert.alert('Sucesso', 'Boletim enviado com sucesso!');
+      router.back();
+
+    } catch (error) {
+      console.error(error);
+      Alert.alert('Erro', 'Não foi possível enviar o boletim.');
+    } finally {
+      setLoading(false);
+    }
   }
-
-  const labels = boletins.map(b => b.periodo.replace(' Bimestre', 'º')); 
-  const notas = boletins.map(b => Number(b.media_geral));
-
-  if (boletins.length === 0) {
-    return (
-      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
-        <Text style={{ color: '#FFF' }}>Nenhum boletim enviado ainda.</Text>
-      </View>
-    );
-  }
-
-  //Calcula a média geral
-  const mediaGeral = notas.reduce((a, b) => a + b, 0) / notas.length;
 
   return (
     <ScrollView style={styles.container}>
-      <Text style={styles.titulo}>BOLETIM ESCOLAR</Text>
-      
-      <View style={styles.cardResumo}>
-        <Text style={styles.resumoTexto}>Média Geral: <Text style={styles.destaque}>{mediaGeral.toFixed(1)}</Text></Text>
-        <Text style={styles.resumoTexto}>Faltas: <Text style={styles.alerta}>{boletins[boletins.length - 1]?.faltas_escolares || 0}</Text></Text>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.botaoVoltar}>
+          <Ionicons name="arrow-back" size={24} color="#FFF" />
+        </TouchableOpacity>
+        <Text style={styles.titulo}>ENVIAR BOLETIM</Text>
       </View>
 
-      <View style={styles.cardGrafico}>
-        <Text style={styles.subtitulo}>Evolução Bimestral</Text>
-        <BarChart
-          data={{
-            labels: labels,
-            datasets: [{ data: notas }]
-          }}
-          width={screenWidth - 60}
-          height={220}
-          yAxisLabel=""
-          chartConfig={{
-            backgroundColor: "#161F38",
-            backgroundGradientFrom: "#161F38",
-            backgroundGradientTo: "#161F38",
-            decimalPlaces: 1,
-            color: (opacity = 1) => `rgba(255, 215, 0, ${opacity})`,
-            labelColor: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
-            barPercentage: 0.6,
-          }}
-          style={{ marginVertical: 8, borderRadius: 16 }}
+      <View style={styles.card}>
+        <Text style={styles.label}>Período</Text>
+        <TextInput 
+          style={styles.input} 
+          value={periodo} 
+          onChangeText={setPeriodo} 
+          placeholder="Ex: 1º Bimestre" 
+          placeholderTextColor="#8F9BB3" 
         />
-      </View>
 
-      <TouchableOpacity style={styles.botaoAnexar}>
-        <Text style={styles.textoBotao}>ANEXAR NOVO BOLETIM</Text>
-      </TouchableOpacity>
+        <Text style={styles.label}>Média Geral</Text>
+        <TextInput 
+          style={styles.input} 
+          value={media} 
+          onChangeText={setMedia} 
+          placeholder="Ex: 8.5" 
+          keyboardType="numeric"
+          placeholderTextColor="#8F9BB3" 
+        />
+
+        <Text style={styles.label}>Faltas Escolares</Text>
+        <TextInput 
+          style={styles.input} 
+          value={faltas} 
+          onChangeText={setFaltas} 
+          placeholder="Ex: 2" 
+          keyboardType="numeric"
+          placeholderTextColor="#8F9BB3" 
+        />
+
+        <BotaoFoto 
+          fotoAtual={foto} 
+          onEscolherFoto={handleEscolherFoto} 
+        />
+
+        <TouchableOpacity style={styles.botaoSalvar} onPress={handleSalvar} disabled={loading}>
+          {loading ? (
+            <ActivityIndicator color="#0B0E14" />
+          ) : (
+            <Text style={styles.textoBotao}>ENVIAR BOLETIM</Text>
+          )}
+        </TouchableOpacity>
+      </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0A1128', padding: 20 },
-  titulo: { color: '#FFF', fontSize: 24, fontWeight: 'bold', textAlign: 'center', marginVertical: 20 },
-  cardResumo: { backgroundColor: '#0f359c', padding: 20, borderRadius: 12, flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 },
-  resumoTexto: { color: '#FFF', fontSize: 16 },
-  destaque: { color: '#25D366', fontWeight: 'bold', fontSize: 20 },
-  alerta: { color: '#E63946', fontWeight: 'bold', fontSize: 20 },
-  cardGrafico: { backgroundColor: '#0b38b3', padding: 15, borderRadius: 12, marginBottom: 20, alignItems: 'center' },
-  subtitulo: { color: '#FFF', fontSize: 16, fontWeight: 'bold', marginBottom: 10, alignSelf: 'flex-start' },
-  botaoAnexar: { backgroundColor: '#25D366', padding: 18, borderRadius: 12, alignItems: 'center', marginBottom: 30 },
-  textoBotao: { color: '#FFF', fontSize: 16, fontWeight: 'bold' }
+  container: { flex: 1, backgroundColor: '#0B0E14', padding: 20 },
+  header: { flexDirection: 'row', alignItems: 'center', marginTop: 20, marginBottom: 30 },
+  botaoVoltar: { marginRight: 15 },
+  titulo: { color: '#FFF', fontSize: 22, fontWeight: 'bold' },
+  card: { backgroundColor: '#151A22', padding: 20, borderRadius: 16, borderWidth: 1, borderColor: '#1F2937' },
+  label: { color: '#8F9BB3', fontSize: 14, marginBottom: 8, fontWeight: '600' },
+  input: { backgroundColor: '#0B0E14', color: '#FFF', borderRadius: 8, padding: 15, marginBottom: 20, borderWidth: 1, borderColor: '#1F2937', fontSize: 16 },
+  botaoSalvar: { backgroundColor: '#00E676', padding: 16, borderRadius: 8, alignItems: 'center', marginTop: 10 },
+  textoBotao: { color: '#0B0E14', fontSize: 16, fontWeight: 'bold' }
 });

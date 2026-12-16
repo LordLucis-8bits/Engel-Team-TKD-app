@@ -2,13 +2,17 @@ const express = require('express');
 const router = express.Router();
 const alunoController = require('../controllers/alunoController');
 const auth = require('../middleware/auth');
-const upload = require('../config/uploadConfig'); 
+const verificarAdmin = require('../middleware/verificarAdmin');
 
 router.use(auth);
 
-router.get('/meus-filhos', alunoController.listarMeusFilhos);
-
+router.get('/', alunoController.index);
 router.get('/:id', alunoController.show);
-router.put('/:id', upload.single('foto'), alunoController.update);
+router.put('/:id', alunoController.update);
+
+router.use(verificarAdmin);
+
+router.post('/', alunoController.store);
+router.delete('/:id', alunoController.destroy);
 
 module.exports = router;

@@ -20,6 +20,8 @@
     "web": {
       "favicon": "./src/assets/favicon.png"
     },
-    "plugins": []
+    "plugins": [
+      "expo-status-bar"
+    ]
   }
 }

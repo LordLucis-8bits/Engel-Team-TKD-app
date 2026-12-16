@@ -11,8 +11,8 @@ export const authService = {
     return response.data;
   },
 
-  async cadastrarUsuario(usuarioData) {
-    const response = await api.post('/auth/cadastro', usuarioData);
-    return response.data;
-  },
+  cadastrarResponsavel: async (dados) => {
+    const response = await api.post('/auth/cadastro', dados);
+  return response.data;
+}
 };

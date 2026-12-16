@@ -24,9 +24,9 @@ export default function MeuAtleta() {
           return;
         }
 
-        const [dadosAluno, dadosPresenca, dadosBoletins] = await Promise.all([
+        const [dadosAluno, dadosBoletins, dadosPresenca] = await Promise.all([
           alunoService.buscarMeuAtleta(alunoId),
-          boletimService.buscarBoletins(alunoId),
+          boletimService.buscarBoletim(alunoId),
           aulaService.buscarPresenca(alunoId)
         ]);
 
@@ -42,13 +42,12 @@ export default function MeuAtleta() {
       }
     }
     carregarDados();
-
   }, []);
 
   if (loading) {
     return (
       <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
-        <ActivityIndicator size="large" color="#00ff15" />
+        <ActivityIndicator size="large" color="#00E676" />
         <Text style={{ color: '#FFF', marginTop: 10 }}>Carregando atleta...</Text>
       </View>
     );
@@ -84,7 +83,7 @@ export default function MeuAtleta() {
         )}
         
         <Text style={styles.nomeAtleta}>{aluno.nome.toUpperCase()}</Text>
-        <Text style={styles.detalhesAtleta}>Faixa {aluno.faixa} • {aluno.categoria}</Text>
+        <Text style={styles.detalhesAtleta}>Faixa {aluno.faixa} • {aluno.tipoFaixa}</Text>
         
         <View style={styles.badgePresenca}>
           <Text style={styles.textoPresenca}>
@@ -105,12 +104,12 @@ export default function MeuAtleta() {
             width={screenWidth - 60}
             height={220}
             chartConfig={{
-              backgroundColor: "#161F38",
-              backgroundGradientFrom: "#161F38",
-              backgroundGradientTo: "#161F38",
+              backgroundColor: "#151A22",
+              backgroundGradientFrom: "#151A22",
+              backgroundGradientTo: "#151A22",
               decimalPlaces: 1,
-              color: (opacity = 1) => `rgba(255, 215, 0, ${opacity})`,
-              labelColor: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
+              color: (opacity = 1) => `rgba(0, 230, 118, ${opacity})`,
+              labelColor: (opacity = 1) => `rgba(143, 155, 179, ${opacity})`,
               barPercentage: 0.6,
             }}
             style={{ marginVertical: 8, borderRadius: 16 }}
@@ -127,29 +126,29 @@ export default function MeuAtleta() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0A1128', padding: 20 },
+  container: { flex: 1, backgroundColor: '#0B0E14', padding: 20 },
   header: { alignItems: 'center', marginBottom: 20, marginTop: 20 },
   headerTitle: { color: '#FFF', fontSize: 22, fontWeight: 'bold' },
   cardAtleta: {
-    backgroundColor: '#161F38', borderRadius: 16, padding: 20,
-    alignItems: 'center', marginBottom: 20, borderWidth: 1, borderColor: '#2A3A5C',
+    backgroundColor: '#151A22', borderRadius: 16, padding: 20,
+    alignItems: 'center', marginBottom: 20, borderWidth: 1, borderColor: '#1F2937',
   },
   fotoAtleta: { width: 100, height: 100, borderRadius: 50, marginBottom: 10 },
   seloBolsa: {
-    backgroundColor: '#1eff00', paddingHorizontal: 10, paddingVertical: 5,
+    backgroundColor: '#00E676', paddingHorizontal: 10, paddingVertical: 5,
     borderRadius: 20, position: 'absolute', top: 20, left: 20,
   },
-  seloTexto: { color: '#000', fontWeight: 'bold', fontSize: 12 },
+  seloTexto: { color: '#0B0E14', fontWeight: 'bold', fontSize: 12 },
   nomeAtleta: { color: '#FFF', fontSize: 24, fontWeight: 'bold', marginTop: 10 },
-  detalhesAtleta: { color: '#AAA', fontSize: 16, marginBottom: 10 },
-  badgePresenca: { backgroundColor: '#150d88', paddingHorizontal: 15, paddingVertical: 5, borderRadius: 20, marginTop: 10 },
-  textoPresenca: { color: '#FFF', fontWeight: 'bold', fontSize: 14 },
+  detalhesAtleta: { color: '#8F9BB3', fontSize: 16, marginBottom: 10 },
+  badgePresenca: { backgroundColor: '#00B0FF', paddingHorizontal: 15, paddingVertical: 5, borderRadius: 20, marginTop: 10 },
+  textoPresenca: { color: '#0B0E14', fontWeight: 'bold', fontSize: 14 },
   cardGrafico: {
-    backgroundColor: '#161F38', borderRadius: 16, padding: 15,
-    marginBottom: 20, alignItems: 'center', borderWidth: 1, borderColor: '#2A3A5C',
+    backgroundColor: '#151A22', borderRadius: 16, padding: 15,
+    marginBottom: 20, alignItems: 'center', borderWidth: 1, borderColor: '#1F2937',
   },
   tituloGrafico: { color: '#FFF', fontSize: 16, fontWeight: 'bold', marginBottom: 10, alignSelf: 'flex-start' },
   emptyContainer: { padding: 30, alignItems: 'center' },
   emptyText: { color: '#FFF', fontSize: 16, fontWeight: 'bold' },
-  emptySubtext: { color: '#888', fontSize: 14, textAlign: 'center', marginTop: 5 }
+  emptySubtext: { color: '#8F9BB3', fontSize: 14, textAlign: 'center', marginTop: 5 }
 });

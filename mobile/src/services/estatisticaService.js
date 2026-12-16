@@ -1,13 +1,18 @@
 import { api } from  './api';
 
 export const estatisticaService = {
-    dashboardAdmin: async () => {
-        const response = await api.get('/estatisticas/geral');
+    dashboardAdmin: async (ano) => {
+        const response = await api.get(`/estatisticas/dashboard?ano=${ano}`);
         return response.data; 
     },
 
-    desempenhoAluno: async (alunoId) => {
-        const response = await api.get(`/estatisticas/aluno/${alunoId}`);
+    desempenhoAluno: async (alunoId, ano = new Date().getFullYear()) => {
+        const response = await api.get(`/estatisticas/aluno/${alunoId}?ano=${ano}`);
         return response.data;
-    }
+    },
+
+    buscarListaAlunos: async (ano) => {
+        const response = await api.get(`/estatisticas/dashboard?ano=${ano}`);
+        return response.data.rendimentoAnual; 
+    },
 }

@@ -1,52 +1,52 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
-import { api } from '../../src/services/api';
+import { Ionicons } from '@expo/vector-icons';
+import { alunoService } from '../../src/services/alunoService';
+import { MOCK_ALUNOS_PROFESSOR } from '../../src/utils/mocksDatas';
 
 export default function AlunosProfessor() {
+  const router = useRouter();
   const [alunos, setAlunos] = useState([]);
   const [loading, setLoading] = useState(true);
-  const router = useRouter();
 
   useEffect(() => {
-    async function carregarAlunos() {
+    async function carregar() {
       try {
-        const response = await api.get('/reforcos/alunos'); 
+        const response = await alunoService.listarAlunos();
         setAlunos(response.data);
       } catch (error) {
-        console.error(error);
-        setAlunos([
-          { id: 1, nome: 'Joãozinho', faixa: 'Azul' },
-          { id: 2, nome: 'Maria', faixa: 'Verde' },
-          { id: 3, nome: 'Pedro', faixa: 'Amarela' },
-        ]);
+        console.error('Erro ao buscar alunos:', error);
+        setAlunos(MOCK_ALUNOS_PROFESSOR);
       } finally {
         setLoading(false);
       }
     }
-    carregarAlunos();
+    carregar();
   }, []);
 
-  if (loading) {
-    return <ActivityIndicator size="large" color="#FFD700" style={{ flex: 1, backgroundColor: '#0A1128' }} />;
-  }
+  if (loading) return <View style={styles.center}><ActivityIndicator size="large" color="#00B0FF" /></View>;
 
   return (
     <View style={styles.container}>
-      <Text style={styles.titulo}>MEUS ALUNOS</Text>
+      <View style={styles.header}>
+        <Text style={styles.titulo}>MEUS ALUNOS</Text>
+        <Text style={styles.subtitulo}>Escolha um aluno para lançar a evolução</Text>
+      </View>
+
       <FlatList
         data={alunos}
-        keyExtractor={(item) => String(item.id)}
+        keyExtractor={item => String(item.id)}
         renderItem={({ item }) => (
           <TouchableOpacity 
             style={styles.card}
-            onPress={() => router.push(`/professor/lancar?alunoId=${item.id}&alunoNome=${item.nome}`)}
+            onPress={() => router.push(`/professor/historico/${item.id}?nome=${encodeURIComponent(item.nome)}`)}
           >
-            <View>
+            <View style={styles.info}>
               <Text style={styles.nome}>{item.nome}</Text>
-              <Text style={styles.faixa}>Faixa {item.faixa}</Text>
+              <Text style={styles.detalhes}>Faixa {item.faixa}</Text>
             </View>
-            <Text style={styles.seta}>➔</Text>
+            <Ionicons name="chevron-forward" size={20} color="#00B0FF" />
           </TouchableOpacity>
         )}
       />
@@ -55,13 +55,13 @@ export default function AlunosProfessor() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0A1128', padding: 20 },
-  titulo: { color: '#FFF', fontSize: 24, fontWeight: 'bold', marginVertical: 20, textAlign: 'center' },
-  card: { 
-    backgroundColor: '#161F38', padding: 20, borderRadius: 12, marginBottom: 15, 
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderWidth: 1, borderColor: '#2A3A5C' 
-  },
+  container: { flex: 1, backgroundColor: '#0B0E14', padding: 20 },
+  center: { flex: 1, backgroundColor: '#0B0E14', justifyContent: 'center', alignItems: 'center' },
+  header: { marginTop: 20, marginBottom: 20 },
+  titulo: { color: '#FFF', fontSize: 24, fontWeight: 'bold' },
+  subtitulo: { color: '#8F9BB3', fontSize: 14, marginTop: 5 },
+  card: { backgroundColor: '#151A22', padding: 15, borderRadius: 12, marginBottom: 12, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#1F2937' },
+  info: { flex: 1 },
   nome: { color: '#FFF', fontSize: 18, fontWeight: 'bold' },
-  faixa: { color: '#AAA', fontSize: 14 },
-  seta: { color: '#00ff15', fontSize: 24, fontWeight: 'bold' }
+  detalhes: { color: '#8F9BB3', fontSize: 14, marginTop: 4 },
 });

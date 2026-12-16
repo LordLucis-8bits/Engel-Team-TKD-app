@@ -43,6 +43,13 @@ export default function ResponsavelLayout() {
           tabBarIcon: ({ color }) => <Ionicons name="person" size={24} color={color} />
         }}
       />
+      <Tabs.Screen
+        name="competicao"
+        options={{
+          title: 'Competição',
+          tabBarIcon: ({ color }) => <Ionicons name="person" size={24} color={color} />
+        }}
+      />
     </Tabs>
   );
 }

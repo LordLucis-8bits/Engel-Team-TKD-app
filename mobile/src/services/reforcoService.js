@@ -6,8 +6,13 @@ export const reforcoService = {
         return response.data;
     },
 
-    listarReforcos: async (page = 1, limit = 10) => {
-        const response = await api.get(`/reforcos?page=${page}&limit=${limit}`);
+    listarReforcos: async (id) => {
+        const response = await api.get(`/reforcos/aluno/${id}`);
+        return response.data;
+    },
+
+    deletarReforcos: async (id) => {
+        const response = await api.delete(`/reforcos/${id}`);
         return response.data;
     }
 }

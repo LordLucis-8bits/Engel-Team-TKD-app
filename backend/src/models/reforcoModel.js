@@ -24,7 +24,28 @@ const ReforcoModel = {
     `;
     const result = await db.query(query, [aluno_id]);
     return result.rows;
-  }
+  },
+
+  async buscarPorId(id) {
+    const query = 'SELECT * FROM reforcos WHERE id = $1;';
+    const values = [id];
+    const result = await db.query(query, values);
+    if (result.rows.length === 0) {
+      throw new Error('Aula de reforço não encontrada');
+    }
+    
+    return result.rows[0];
+  },
+
+  async excluirReforco(id) {
+        const query = 'DELETE FROM reforcos WHERE id = $1 RETURNING *;';
+        const values = [id];
+        const result = await db.query(query, values);
+        if (result.rows.length === 0) {
+            throw new Error('Aula de reforço não encontrado');
+        }
+        return result.rows[0];
+    }
 };
 
 module.exports = ReforcoModel;

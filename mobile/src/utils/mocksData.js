@@ -1,45 +1,107 @@
-export const MOCK_ALUNO = {
-  nome: "JOÃOZINHO",
-  faixa: "Azul",
-  categoria: "Infantil",
-  bolsa_atleta: true,
-  fotoUrl: 'https://via.placeholder.com/150',
-};
-
-export const MOCK_PRESENCA = {
-  porcentagem: 90,
-  faltas: 1,
-  total_aulas: 10
-};
-
-export const MOCK_BOLETIM = [
-  { periodo: "1º Semestre", media_geral: 7.5 },
-  { periodo: "2º Semestre", media_geral: 8.9 }
+export const MOCK_ALUNOS = [
+  { id: 1, nome: "João Pedro Silva", faixa: "Azul", categoria: "Infantil", escola: "E.M. Antônio Carlos", bolsa_atleta: true, fotoUrl: 'https://cdn-icons-png.flaticon.com/512/149/149071.png', responsavel_id: 1 },
+  { id: 2, nome: "Maria Eduarda", faixa: "Verde", categoria: "Juvenil", escola: "E.E. Dom Pedro", bolsa_atleta: false, fotoUrl: 'https://cdn-icons-png.flaticon.com/512/4140/4140047.png', responsavel_id: null },
+  { id: 3, nome: "Lucas Martins", faixa: "Preta", categoria: "Adulto", escola: "E.M. São José", bolsa_atleta: true, fotoUrl: 'https://cdn-icons-png.flaticon.com/512/4140/4140048.png', responsavel_id: null },
 ];
 
-export const MOCK_REFORCO = [
-  { id: 1, data_lancamento: "2026-11-20", materia: "Matemática", evolucao: "Excelente evolução na tabuada e resolução de problemas." },
-  { id: 2, data_lancamento: "2026-11-13", materia: "Leitura", evolucao: "Melhorou a fluência, mas ainda precisa de atenção na pontuação." }
-];
-
-export const MOCK_RANKING = [
-  { id: 1, nome: "Joãozinho", total_pontos: 180 },
-  { id: 2, nome: "Maria", total_pontos: 150 },
-  { id: 3, nome: "Pedro", total_pontos: 120 },
-];
-
-export const MOCK_DASHBOARD_ADMIN = {
+export const MOCK_DASHBOARD = {
   totalAlunos: 98,
-  presencaMedia: "85%",
-  topFaltas: [
-    { nome: "Pedro Henrique", faltas: 7 },
-    { nome: "Ana Clara", faltas: 5 },
-    { nome: "Lucas Martins", faltas: 4 },
+
+  evolucaoEquipe: {
+    labels: ["1º Semestre", "2º Semestre"],
+    valores: [7.2, 8.1] 
+  },
+
+  rendimentoAnual: [
+    { 
+      aluno_id: 1, 
+      aluno_nome: "João Pedro Silva", 
+      faixa: "Azul", 
+      boletins_enviados: 2, 
+      status_ano: "Fechado", 
+      media_final_ano: 8.5, 
+      total_faltas_ano: 2 
+    },
+    { 
+      aluno_id: 2, 
+      aluno_nome: "Maria Eduarda", 
+      faixa: "Verde", 
+      boletins_enviados: 2, 
+      status_ano: "Fechado", 
+      media_final_ano: 8.0, 
+      total_faltas_ano: 0 
+    },
+    { 
+      aluno_id: 3, 
+      aluno_nome: "Lucas Martins", 
+      faixa: "Preta", 
+      boletins_enviados: 1, 
+      status_ano: "Parcial", 
+      media_final_ano: 6.5, 
+      total_faltas_ano: 5 
+    },
+    { 
+      aluno_id: 4, 
+      aluno_nome: "Ana Clara", 
+      faixa: "Amarela", 
+      boletins_enviados: 2, 
+      status_ano: "Fechado", 
+      media_final_ano: 7.2, 
+      total_faltas_ano: 3 
+    },
   ]
 };
 
-export const MOCK_PROFESSOR = {
-  nome: "Professora Juliana",
-  email: "professora@engel.com",
-  role: "Professora de Reforço"
+export const MOCK_ALUNOS_PROFESSOR = [
+  { id: 1, nome: "João Pedro Silva", faixa: "Azul" },
+  { id: 2, nome: "Maria Eduarda", faixa: "Verde" },
+  { id: 3, nome: "Lucas Martins", faixa: "Preta" },
+];
+
+export const MOCK_REFORCOS_PROFESSOR = [
+  { 
+    id: 1, 
+    aluno_nome: "João Pedro Silva", 
+    materia: "Matemática", 
+    evolucao: "Excelente evolução na tabuada e resolução de problemas.", 
+    data_lancamento: "2026-12-10" 
+  },
+];
+
+export const MOCK_AULAS= [
+  { id: 1, titulo: "Treino de Faixa Azul", data: "2026-12-10", horario_inicio: "18:00", horario_fim: "19:30", tipo_faixa: "Colorida" },
+  { id: 2, titulo: "Treino de Faixa Preta", data: "2026-12-11", horario_inicio: "20:00", horario_fim: "21:30", tipo_faixa: "Preta" },
+];
+
+export const MOCK_ALUNOS_CHAMADA = [
+  { id: 1, nome: "João Pedro Silva", faixa: "Azul", presente: true },
+  { id: 2, nome: "Maria Eduarda", faixa: "Verde", presente: false },
+  { id: 3, nome: "Lucas Martins", faixa: "Azul", presente: true },
+];
+
+export const MOCK_RANKING = [
+  { id: 1, nome: "João Pedro", total_pontos: 180 },
+  { id: 2, nome: "Maria Eduarda", total_pontos: 150 },
+  { id: 3, nome: "Lucas Martins", total_pontos: 120 },
+];
+
+
+export const MOCK_RESPONSAVEIS = [
+  { id: 1, nome: "Carlos Silva (Pai do João)", email: "carlos@email.com", role: "responsavel" },
+  { id: 2, nome: "Ana Souza (Mãe da Maria)", email: "ana@email.com", role: "responsavel" },
+  { id: 3, nome: "Professora Juliana", email: "professora@engel.com", role: "professor" },
+];
+
+export const MOCK_DOSSIE_ALUNO = {
+  aluno: { nome: "João Pedro Silva", faixa: "Azul", categoria: "Infantil", escola: "E.M. Antônio Carlos", ano_escolar: "7º Ano" },
+  escola: { media_final: 8.2, tendencia: "melhorou", diferenca: 1.4 },
+  treinos: { porcentagem: 90, faltas: 1 },
+  reforco: { materia: "Matemática", evolucao: "Excelente evolução na tabuada e resolução de problemas." },
+  competicoes: {
+    total: 2,
+    historico: [
+      { nome_campeonato: "Copa Estadual", colocacao: 1, pontos: 100 },
+      { nome_campeonato: "Copa Regional", colocacao: 2, pontos: 80 }
+    ]
+  }
 };

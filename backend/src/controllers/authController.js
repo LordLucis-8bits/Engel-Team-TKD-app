@@ -22,22 +22,33 @@ const authController = {
     }
   },
 
+  async me(req, res) {
+    try {
+      const usuario = await responsavelModel.buscarPorId(req.user.id);
+        
+      if (!usuario) {
+        return res.status(404).json({ error: 'Usuário não encontrado.' });
+      }
+        
+       
+      return res.json(usuario);
+    } catch (err) {
+      console.error('Erro ao buscar perfil:', err);
+      return res.status(500).json({ error: 'Erro ao buscar perfil.' });
+    }
+  },
+
   async cadastroResponsavel(req, res) {
     try {
       const { 
         codigo, 
         nome_pai, 
         email_pai, 
-        senha_pai,
-        aluno
+        senha_pai 
       } = req.body;
 
       if (!codigo || !nome_pai || !email_pai || !senha_pai) {  
-        return res.status(400).json({ error: 'Preencha o código, os dados do responsável e o nome do aluno.' }); 
-      }
-
-      if (!aluno.nome || !aluno.dataNascimento || !aluno.sexo) {
-        return res.status(400).json({ error: 'Preencha os dados obrigatórios do aluno (nome, data de nascimento e sexo).' });
+        return res.status(400).json({ error: 'Preencha o código e os dados do responsável.' }); 
       }
 
       if (senha_pai.length < 6) {
@@ -56,7 +67,6 @@ const authController = {
 
       const senhaHash = await bcrypt.hash(senha_pai, 10);
 
-      //Cadastro do responsável
       const novoResponsavel = await responsavelModel.cadastrar({    
         nome: nome_pai,      
         email: email_pai,        
@@ -64,13 +74,8 @@ const authController = {
         role: 'responsavel'
       });
 
-      //Cadastra o aluno vinculado ao responsável
-      const novoAluno = await alunoModel.cadastrarAlunos({
-        ...aluno, 
-        responsavel_id: novoResponsavel.id
-      });
-
-      //Marca o convite como usado para não ser reutilizado
+      const alunoAtualizado = await alunoModel.vincularResponsavel(convite.aluno_id, novoResponsavel.id);
+      
       await conviteModel.marcarComoUsado(convite.id, novoResponsavel.id);
 
       const token = jwt.sign(
@@ -83,7 +88,7 @@ const authController = {
         message: 'Cadastro realizado com sucesso!',        
         token,
         role: 'responsavel',
-        aluno_id: novoAluno.id, 
+        aluno_id: alunoAtualizado.id, 
         nome_responsavel: novoResponsavel.nome
       });
 

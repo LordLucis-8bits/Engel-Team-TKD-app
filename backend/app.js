@@ -13,6 +13,7 @@ const estatisticaRoutes = require('./src/routes/estatisticaRoutes');
 const boletimRoutes = require('./src/routes/boletimRoutes');
 const competicaoRoutes = require('./src/routes/competicaoRoutes');
 const relatorioRoutes = require('./src/routes/relatorioRoutes');
+const responsavelRoutes = require('./src/routes/responsavelRoutes');
 const reforcoRoutes = require('./src/routes/reforcoRoutes');
 
 app.use('/auth', authRoutes);
@@ -23,6 +24,7 @@ app.use('/estatisticas', estatisticaRoutes);
 app.use('/boletins', boletimRoutes);
 app.use('/competicoes', competicaoRoutes);
 app.use('/relatorios', relatorioRoutes);
+app.use('/responsaveis', responsavelRoutes);
 app.use('/reforcos', reforcoRoutes);
 
 const PORT = process.env.PORT || 3000;

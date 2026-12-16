@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, Dimensions, ActivityIndicator } from 'react-native';
 import { LineChart } from 'react-native-chart-kit';
 import { estatisticaService } from '../../src/services/estatisticaService';
-import { MOCK_DASHBOARD } from '../../src/utils/mockData';
+import { MOCK_DASHBOARD } from '../../src/utils/mocksData';
 
 const screenWidth = Dimensions.get("window").width;
 

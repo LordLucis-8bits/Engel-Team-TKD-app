@@ -1,9 +1,9 @@
 import { api } from './api';
 
 export const alunoService = {
-  buscarMeuAtleta: async (alunoId) => {
-    const response = await api.get(`/alunos/${alunoId}`);
-    return response.data;
+  cadastrarAluno: async (dados) => {
+    const response = await api.post('/alunos', dados);
+    return response.data.aluno;
   },
 
   atualizarAluno: async (alunoId, dadosAtualizados) => {
@@ -11,13 +11,18 @@ export const alunoService = {
     return response.data;
   },
 
-  listarMeusFilhos: async () => {
-    const response = await api.get('/alunos/meus-filhos');
+  buscarAlunoPorId: async (id) => {
+    const response = await api.get(`/alunos/${id}`);
     return response.data;
   },
 
-  totalAlunos: async () => {
-    const response = await api.get('/alunos/total');
-    return response.data.totalAlunos;
-  }
+  deletarAluno: async (id) => {
+    const response = await api.delete(`/alunos/${id}`);
+    return response.data;
+  },
+
+  listarAlunos: async () => {
+    const response = await api.get('/alunos');
+    return response.data;
+  },
 };

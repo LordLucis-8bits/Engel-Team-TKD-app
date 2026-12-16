@@ -6,13 +6,23 @@ export const competicaoService = {
         return response.data;
     },
 
+    buscarPorId: async (id) => {
+        const response = await api.get(`/competicoes/${id}`);
+        return response.data;
+    },
+
+    deletarCompeticao: async (id) => {
+        const response = await api.delete(`/competicoes/${id}`);
+        return response.data;
+    },
+
     cadastrarCompeticao: async (competicaoData) => {
         const response = await api.post('/competicoes', competicaoData);
         return response.data;
     },
 
-    buscarCompeticoesPorAluno: async (alunoId, ano) => {
-        const response = await api.get(`/competicoes/${alunoId}?ano=${ano}`);
+    buscarCompeticoesPorAluno: async (id, ano) => {
+        const response = await api.get(`/competicoes/aluno/${id}?ano=${ano}`);
         return response.data;
     },
 }

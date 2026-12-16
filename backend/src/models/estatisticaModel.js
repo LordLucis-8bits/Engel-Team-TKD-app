@@ -12,7 +12,7 @@ const EstatisticaModel = {
     async buscarEvolucaoSemestralEquipe(ano = new Date().getFullYear()) {
         const query = `
             SELECT 
-            eriodo, 
+            periodo, 
             AVG(media_geral) AS media
             FROM boletins
             WHERE EXTRACT(YEAR FROM created_at) = $1

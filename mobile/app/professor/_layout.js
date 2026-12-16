@@ -15,6 +15,7 @@ export default function ProfessorLayout() {
       tabBarInactiveTintColor: '#8F9BB3',
       headerShown: false 
       }}>
+        
       <Tabs.Screen 
         name="alunos" 
         options={{ 
@@ -31,14 +32,12 @@ export default function ProfessorLayout() {
           <Ionicons name="person" size={24} color={color} /> 
         }} 
       />
-      <Tabs.Screen 
-       name="reforco" 
-       options={{
-          title: 'Atividades de Reforço', 
-          tabBarIcon: ({ color }) =>
-          <Ionicons name="trophy" size={24} color={color} /> 
-        }} 
-      />
+
+      <Tabs.Screen name="professor/[id]" options={{ href: null }} />
+      <Tabs.Screen name="professor/alunos" options={{ href: null }} />
+      <Tabs.Screen name="professor/lancar/[id]" options={{ href: null }} />
+      <Tabs.Screen name="professor/historico/[id].js" options={{ href: null }} />
+
     </Tabs>
   );
 }

@@ -25,10 +25,15 @@ function parseDataNascimento(dataStr) {
 
     const [dia, mes, ano] = dataStr.split('-').map(Number);
     const data = new Date(ano, mes - 1, dia);
+
     if (data.getDate() !== dia || data.getMonth() !== mes - 1) {
         throw new Error("Data inválida");
     }
-    return data;
+
+    const diaFormatado = String(dia).padStart(2, '0');
+    const mesFormatado = String(mes).padStart(2, '0');
+
+    return `${ano}-${mesFormatado}-${diaFormatado}`;
 };
 
 module.exports = { formatarAluno, parseDataNascimento, formatarBoletim };

@@ -1,137 +1,122 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
-import { relatorioService } from '../../src/services/relatorioService';
+import { View, Text, StyleSheet, FlatList, ActivityIndicator, Alert } from 'react-native';
 import { gerarECompartilharRelatorio } from '../../src/utils/gerarRelatorioPDF';
-import { MOCK_RANKING } from '../../src/utils/mockData'; 
+import { BotaoRelatorioAnual } from '../../src/components/BotaoRelatorioAnual';
+import { MOCK_DOSSIE_ALUNO } from '../../src/utils/mocksData'; 
+import { relatorioService } from '../../src/services/relatorioService';
+import { estatisticaService } from '../../src/services/estatisticaService';
 
 export default function RelatoriosAdmin() {
   const [alunos, setAlunos] = useState([]);
-  const [loadingLista, setLoadingLista] = useState(true);
+  const [loading, setLoading] = useState(true);
   const [gerandoId, setGerandoId] = useState(null);
-
-  const hoje = new Date();
-  const anoAtual = hoje.getFullYear();
-  const mesAtual = hoje.getMonth();
-  const estaNoPeriodoFinal = mesAtual >= 10; 
-
-  const dataLiberacao = new Date(anoAtual, 10, 1);
-  const diasFaltando = Math.ceil((dataLiberacao.getTime() - hoje.getTime()) / (1000 * 60 * 60 * 24));
+  
+  const anoAtual = new Date().getFullYear();
 
   useEffect(() => {
-    async function carregarLista() {
+    async function carregar() {
       try {
-        const dados = await relatorioService.buscarListaAlunos(anoAtual);
-        setAlunos(dados.rendimentoAnual || []);
+        const dados = await estatisticaService.buscarListaAlunos(anoAtual);
+        setAlunos(dados || []);
       } catch (error) {
-        console.error('Erro ao carregar lista:', error);
-        setAlunos(MOCK_RANKING); 
+        setAlunos(MOCK_DOSSIE_ALUNO);
+        console.error(error);
+        Alert.alert('Erro', 'Não foi possível carregar os alunos.');
       } finally {
-        setLoadingLista(false);
+        setLoading(false);
       }
     }
-    carregarLista();
+    carregar();
   }, [anoAtual]);
 
   async function handleGerarPDF(alunoId) {
     setGerandoId(alunoId);
     try {
-      const dadosDoRelatorio = await relatorioService.buscarDadosAluno(alunoId);
-      await gerarECompartilharRelatorio(dadosDoRelatorio); 
+      const dossie = await relatorioService.buscarDossieAluno(alunoId, anoAtual);
+      await gerarECompartilharRelatorio(dossie);
     } catch (error) {
-      console.error(error);
-      Alert.alert('Erro', 'Não foi possível gerar o relatório.');
+      Alert.alert('Erro', 'Não foi possível gerar o PDF do aluno.');
     } finally {
       setGerandoId(null);
     }
   }
 
+  async function handleGerarPDFEquipe() {
+    setGerandoId('equipe');
+    try {
+      const dossieEquipe = await relatorioService.buscarDossieEquipe(anoAtual);
+      await gerarECompartilharRelatorio(dossieEquipe, true); 
+    } catch (error) {
+      Alert.alert('Erro', 'Não foi possível gerar o PDF da equipe em geral.');
+    } finally {
+      setGerandoId(null);
+    }
+  }
+
+  if (loading) {
+    return <View style={styles.center}><ActivityIndicator size="large" color="#00E676" /></View>;
+  }
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>RELATÓRIOS ANUAIS</Text>
-        <Text style={styles.headerSubtitle}>Selecione o atleta ({anoAtual})</Text>
+        <Text style={styles.titulo}>RELATÓRIOS ANUAIS</Text>
+        <Text style={styles.subtitulo}>Fechamento de {anoAtual}</Text>
       </View>
 
-      <View style={[styles.bannerStatus, estaNoPeriodoFinal ? styles.bannerLiberado : styles.bannerAguardando]}>
-        {estaNoPeriodoFinal ? (
-          <>
-            <Text style={styles.bannerTituloLiberado}>PERÍODO OFICIAL LIBERADO</Text>
-            <Text style={styles.bannerDesc}>
-              Os relatórios finais de {anoAtual} já podem ser emitidos.
-            </Text>
-          </>
-        ) : (
-          <>
-            <Text style={styles.bannerTituloAguardando}>FECHAMENTO EM {diasFaltando} DIAS</Text>
-            <Text style={styles.bannerDesc}>
-              Liberação oficial em 01/11/{anoAtual}. Você pode emitir prévias parciais.
-            </Text>
-          </>
-        )}
-      </View>
-
-      {loadingLista ? (
-        <ActivityIndicator size="large" color="#00E676" style={{ marginTop: 40 }} />
-      ) : (
-        <FlatList
-          data={alunos}
-          keyExtractor={(item) => String(item.aluno_id || item.id)}
-          contentContainerStyle={{ paddingBottom: 30 }}
-          renderItem={({ item }) => (
-            <View style={styles.cardAluno}>
-              <View style={styles.infoAluno}>
-                <Text style={styles.nomeAluno}>{item.aluno_nome || item.nome}</Text>
-                <Text style={styles.detalhesAluno}>
-                  Faixa {item.faixa || '-'} • Média: {item.media_final_ano || item.total_pontos} • Boletins: {item.boletins_enviados || '-'}/2
-                </Text>
-                <View style={[styles.badge, item.status_ano === 'Fechado' ? styles.badgeFechado : styles.badgeParcial]}>
-                  <Text style={styles.badgeTexto}>
-                    {item.status_ano === 'Fechado' ? 'Ano Completo' : 'Aguardando 2º Semestre'}
-                  </Text>
-                </View>
-              </View>
-
-              <TouchableOpacity
-                style={[styles.botaoPdf, !estaNoPeriodoFinal && styles.botaoPdfPrevia]}
-                onPress={() => handleGerarPDF(item.aluno_id || item.id)}
-                disabled={gerandoId === (item.aluno_id || item.id)}
-              >
-                {gerandoId === (item.aluno_id || item.id) ? (
-                  <ActivityIndicator size="small" color="#0B0E14" />
-                ) : (
-                  <Text style={styles.textoBotaoPdf}>
-                    {estaNoPeriodoFinal ? 'PDF' : 'Prévia'}
-                  </Text>
-                )}
-              </TouchableOpacity>
-            </View>
-          )}
+      <View style={styles.equipeContainer}>
+        <Text style={styles.labelEquipe}>Relatório Geral da Equipe</Text>
+        <BotaoRelatorioAnual 
+          onGerarPDF={handleGerarPDFEquipe} 
+          loading={gerandoId === 'equipe'} 
         />
-      )}
+      </View>
+
+      <Text style={styles.labelLista}>Relatórios Individuais</Text>
+
+      <FlatList
+        data={alunos}
+        keyExtractor={item => String(item.aluno_id)}
+        renderItem={({ item }) => (
+          <View style={styles.card}>
+            <View style={styles.info}>
+              <Text style={styles.nome}>{item.aluno_nome}</Text>
+              <Text style={styles.detalhes}>Média: {item.media_final_ano} • {item.status_ano}</Text>
+            </View>
+            <View style={{ width: 110 }}>
+               <BotaoRelatorioAnual 
+                 onGerarPDF={() => handleGerarPDF(item.aluno_id)} 
+                 loading={gerandoId === item.aluno_id} 
+               />
+            </View>
+          </View>
+        )}
+        ListEmptyComponent={<Text style={styles.empty}>Nenhum aluno encontrado.</Text>}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#0B0E14', padding: 20 },
-  header: { marginTop: 20, marginBottom: 16 },
-  headerTitle: { color: '#FFF', fontSize: 24, fontWeight: 'bold' },
-  headerSubtitle: { color: '#8F9BB3', fontSize: 15 },
-  bannerStatus: { padding: 14, borderRadius: 12, marginBottom: 20, borderWidth: 1 },
-  bannerLiberado: { backgroundColor: '#132A1C', borderColor: '#00E676' },
-  bannerAguardando: { backgroundColor: '#151A22', borderColor: '#00B0FF' },
-  bannerTituloLiberado: { color: '#00E676', fontWeight: 'bold', fontSize: 14, marginBottom: 4 },
-  bannerTituloAguardando: { color: '#00B0FF', fontWeight: 'bold', fontSize: 14, marginBottom: 4 },
-  bannerDesc: { color: '#8F9BB3', fontSize: 13 },
-  cardAluno: { backgroundColor: '#151A22', borderRadius: 14, padding: 16, marginBottom: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: '#1F2937' },
-  infoAluno: { flex: 1, paddingRight: 10 },
-  nomeAluno: { color: '#FFF', fontSize: 16, fontWeight: 'bold' },
-  detalhesAluno: { color: '#8F9BB3', fontSize: 13, marginTop: 4 },
-  badge: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, marginTop: 6 },
-  badgeFechado: { backgroundColor: '#00E676' }, // Verde
-  badgeParcial: { backgroundColor: '#334155' },
-  badgeTexto: { color: '#0B0E14', fontSize: 11, fontWeight: 'bold' },
-  botaoPdf: { backgroundColor: '#00E676', paddingVertical: 10, paddingHorizontal: 14, borderRadius: 10, minWidth: 78, alignItems: 'center' }, // Verde
-  botaoPdfPrevia: { backgroundColor: '#00B0FF' }, // Azul para prévia
-  textoBotaoPdf: { color: '#0B0E14', fontWeight: 'bold', fontSize: 13 },
+  center: { flex: 1, backgroundColor: '#0B0E14', justifyContent: 'center', alignItems: 'center' },
+  header: { marginTop: 20, marginBottom: 20 },
+  titulo: { color: '#FFF', fontSize: 24, fontWeight: 'bold' },
+  subtitulo: { color: '#8F9BB3', fontSize: 14, marginTop: 5 },
+  
+  equipeContainer: { 
+    backgroundColor: '#151A22', padding: 15, borderRadius: 12, marginBottom: 30, 
+    borderWidth: 1, borderColor: '#00E676' 
+  },
+  labelEquipe: { color: '#00E676', fontSize: 16, fontWeight: 'bold', marginBottom: 5 },
+  
+  labelLista: { color: '#FFF', fontSize: 18, fontWeight: 'bold', marginBottom: 15 },
+  card: { 
+    backgroundColor: '#151A22', padding: 15, borderRadius: 12, marginBottom: 10, 
+    flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#1F2937' 
+  },
+  info: { flex: 1 },
+  nome: { color: '#FFF', fontSize: 16, fontWeight: 'bold' },
+  detalhes: { color: '#8F9BB3', fontSize: 13, marginTop: 4 },
+  empty: { color: '#8F9BB3', textAlign: 'center', marginTop: 20 }
 });

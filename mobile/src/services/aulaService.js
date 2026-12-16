@@ -1,19 +1,9 @@
 import { api } from './api';
 
 export const aulaService = {
-    buscarPresenca: async (alunoId) => {
+    resumoAula: async (alunoId) => {
         const response = await api.get(`/aulas/aluno/${alunoId}/resumo`);
-        return response.data;
-    },
-
-    listarAulas: async (page = 1, limit = 10) => {
-        const response = await api.get(`/aulas?page=${page}&limit=${limit}`);
-        return response.data;
-    },
-
-    buscarPorId: async (id) => {
-        const response = await api.get(`/aulas/${id}`);
-        return response.data;
+        return response.data.resumo;
     },
 
     criarAula: async (aulaData) => {
@@ -21,9 +11,29 @@ export const aulaService = {
         return response.data;
     },
 
+    listarAulas: async (page = 1, limit = 100) => {
+        const response = await api.get(`/aulas?page=${page}&limit=${limit}`);
+        return response.data.aulas;
+    },
+
+    buscarPorId: async (id) => {
+        const response = await api.get(`/aulas/${id}`);
+        return response.data.aula;
+    },
+
+    listarAlunosDaAula: async (id) => {
+        const response = await api.get(`/aulas/${id}/alunos`);
+        return response.data.alunos;
+    },
+
+    buscarPresencasDaAula: async (id) => {
+        const response = await api.get(`aulas/${id}/buscar-presencas`);
+        return response.data.presencas;
+    },
+
     atualizarAula: async (id, aulaData) => {
         const response = await api.put(`/aulas/${id}`, aulaData);
-        return response.data;
+        return response.data.aula;
     },
     
     deletarAula: async (id) => {
@@ -33,7 +43,7 @@ export const aulaService = {
 
     registrarPresenca: async (aulaId, presencaData) => {
         const response = await api.post(`/aulas/${aulaId}/presencas`, presencaData);
-        return response.data;
+        return response.data.presenca;
     }
     
 }

@@ -1,8 +1,14 @@
 import { api } from './api';
 
 export const relatorioService = {
-    handleGerarPDF: async (alunoId) => {
+
+    GerarRelatorioAlunoPDF: async (alunoId) => {
         const response = await api.get(`/relatorios/aluno/${alunoId}`);
+        return response.data
+    },
+
+    GerarRelatorioEquipePDF: async () => {
+        const response = await api.get('/relatorios/equipe');
         return response.data
     }
 }

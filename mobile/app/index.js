@@ -3,7 +3,7 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet, Image, KeyboardAvo
 import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { api } from '../src/services/api'; 
+import { authService } from '../src/services/authService'; 
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -31,8 +31,7 @@ export default function Login() {
     setLoading(true); 
 
     try {
-      const response = await api.post('/auth/login', { email, senha });
-      
+      const response = await authService.login(email, senha);
       const { token, role, id } = response.data;
 
       await AsyncStorage.setItem('@auth:token', token);

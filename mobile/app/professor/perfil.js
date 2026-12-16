@@ -3,7 +3,18 @@ import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Alert } fr
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { MOCK_PROFESSOR } from '../../src/utils/mockData';
+import { adminService } from '../../src/services/adminService'; 
+
+const CORES = {
+  fundo: '#0B0E14',
+  card: '#151A22',
+  borda: '#1F2937',
+  verde: '#00E676',
+  azul: '#00B0FF',
+  texto: '#FFFFFF',
+  subtexto: '#8F9BB3',
+  erro: '#FF4D4F'
+};
 
 export default function PerfilProfessor() {
   const [professor, setProfessor] = useState(null);
@@ -13,11 +24,11 @@ export default function PerfilProfessor() {
   useEffect(() => {
     async function carregarPerfil() {
       try {
-        const response = await api.get('/auth/login');
-        setProfessor(response.data);
+        const response = await adminService.carregarPerfil();
+        setProfessor(response);
       } catch (error) {
-        console.error(error);
-        setProfessor(MOCK_PROFESSOR);
+        console.error('Erro ao buscar perfil:', error);
+        Alert.alert('Erro', 'Não foi possível carregar o perfil.');
       } finally {
         setLoading(false);
       }
@@ -46,7 +57,7 @@ export default function PerfilProfessor() {
   if (loading || !professor) {
     return (
       <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
-        <ActivityIndicator size="large" color="#FFD700" />
+        <ActivityIndicator size="large" color={CORES.verde} />
       </View>
     );
   }
@@ -55,7 +66,7 @@ export default function PerfilProfessor() {
     <View style={styles.container}>
       <View style={styles.header}>
         <View style={styles.avatar}>
-          <Ionicons name="person" size={50} color="#FFD700" />
+          <Ionicons name="person" size={50} color={CORES.azul} />
         </View>
         <Text style={styles.nome}>{professor.nome}</Text>
         <Text style={styles.role}>{professor.role}</Text>
@@ -63,7 +74,7 @@ export default function PerfilProfessor() {
 
       <View style={styles.cardInfo}>
         <View style={styles.linhaInfo}>
-          <Ionicons name="mail" size={20} color="#AAA" />
+          <Ionicons name="mail" size={20} color={CORES.subtexto} />
           <Text style={styles.textoInfo}>{professor.email}</Text>
         </View>
       </View>
@@ -77,23 +88,23 @@ export default function PerfilProfessor() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0A1128', padding: 20 },
+  container: { flex: 1, backgroundColor: CORES.fundo, padding: 20 },
   header: { alignItems: 'center', marginTop: 40, marginBottom: 30 },
   avatar: { 
-    width: 100, height: 100, borderRadius: 50, backgroundColor: '#161F38', 
+    width: 100, height: 100, borderRadius: 50, backgroundColor: CORES.card, 
     justifyContent: 'center', alignItems: 'center', marginBottom: 15,
-    borderWidth: 2, borderColor: '#FFD700'
+    borderWidth: 2, borderColor: CORES.azul
   },
-  nome: { color: '#FFF', fontSize: 24, fontWeight: 'bold' },
-  role: { color: '#FFD700', fontSize: 16, marginTop: 5 },
+  nome: { color: CORES.texto, fontSize: 24, fontWeight: 'bold' },
+  role: { color: CORES.azul, fontSize: 16, marginTop: 5 },
   cardInfo: { 
-    backgroundColor: '#161F38', padding: 20, borderRadius: 12, 
-    borderWidth: 1, borderColor: '#2A3A5C', marginBottom: 30
+    backgroundColor: CORES.card, padding: 20, borderRadius: 12, 
+    borderWidth: 1, borderColor: CORES.borda, marginBottom: 30
   },
   linhaInfo: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  textoInfo: { color: '#FFF', fontSize: 16 },
+  textoInfo: { color: CORES.texto, fontSize: 16 },
   botaoSair: { 
-    backgroundColor: '#E63946', padding: 16, borderRadius: 8, 
+    backgroundColor: CORES.erro, padding: 16, borderRadius: 8, 
     flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 10 
   },
   textoBotaoSair: { color: '#FFF', fontSize: 16, fontWeight: 'bold' }

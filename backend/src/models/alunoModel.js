@@ -8,7 +8,6 @@ const AlunoModel = {
             sexo,
             faixa,
             tipoFaixa,
-            categoria,
             altura,
             foto,
             bolsa_atleta,
@@ -16,8 +15,8 @@ const AlunoModel = {
         } = dados;
 
         const query = `
-            INSERT INTO alunos (nome, dataNascimento, sexo, faixa, tipoFaixa, categoria, altura, foto, bolsa_atleta, responsavel_id)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+            INSERT INTO alunos (nome, dataNascimento, sexo, faixa, tipoFaixa, altura, foto, bolsa_atleta, responsavel_id)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
             RETURNING *;
         `;
 
@@ -26,8 +25,7 @@ const AlunoModel = {
             dataNascimento || null,  
             sexo || null,  
             faixa || null,  
-            tipoFaixa || null,   
-            categoria || null,   
+            tipoFaixa || null,    
             altura || null,
             foto || 'default-photo-user.png',
             bolsa_atleta ?? false, 
@@ -43,20 +41,25 @@ const AlunoModel = {
 
     async listarAlunos(page = 1, limit = 10) {
         const offset = (page - 1) * limit;
-        const result = await db.query('SELECT * FROM alunos LIMIT $1 OFFSET $2;', [limit, offset])
-        return result.rows;
-    },
 
-    async buscarPorResponsavel(responsavelId) {
-        const query = 'SELECT * FROM alunos WHERE responsavel_id = $1;';
-        const result = await db.query(query, [responsavelId]);
+        const query = `
+            SELECT 
+            id,
+            nome,
+            dataNascimento,
+            faixa,
+            foto,
+            bolsa_atleta,
+            escola,
+            ano_escolar,
+            EXTRACT(YEAR FROM AGE(dataNascimento::date)) AS idade
+            FROM alunos 
+            ORDER BY nome ASC
+            LIMIT $1 OFFSET $2;
+        `;
+    
+        const result = await db.query(query, [limit, offset]);
         return result.rows;
-    },
-  
-    async vincularResponsavel(aluno_id, responsavel_id) {    
-        const query = 'UPDATE alunos SET responsavel_id = $1 WHERE id = $2 RETURNING *;';   
-        const result = await db.query(query, [responsavel_id, aluno_id]);
-        return result.rows[0];
     },
     
     async buscarAlunoPorId(id, responsavel_id = null) {
@@ -71,6 +74,12 @@ const AlunoModel = {
         return result.rows[0] || null; 
     },
     
+    async buscarPorResponsavel(responsavelId) {
+        const query = 'SELECT * FROM alunos WHERE responsavel_id = $1;';
+        const result = await db.query(query, [responsavelId]);
+        return result.rows;
+    },
+    
     async atualizarAluno(id, dadosAtualizados) {
         const {
             nome,
@@ -78,16 +87,15 @@ const AlunoModel = {
             sexo,
             faixa,
             tipoFaixa,
-            categoria,
             altura,
             foto,
             bolsa_atleta,
         } = dadosAtualizados;
 
         const query = `
-            UPDATE alunos SET nome = $1, dataNascimento = $2,sexo = $3, faixa = $4, tipoFaixa = $5, categoria = $6,
-            altura = $7, foto = $8, bolsa_atleta = $10
-            WHERE id = $11
+            UPDATE alunos SET nome = $1, dataNascimento = $2,sexo = $3, faixa = $4, tipoFaixa = $5, altura = $6, 
+            foto = $7, bolsa_atleta = $8
+            WHERE id = $9
             RETURNING *;
         `;
 
@@ -97,7 +105,6 @@ const AlunoModel = {
             sexo,
             faixa,
             tipoFaixa,
-            categoria,
             altura,
             foto,
             bolsa_atleta,

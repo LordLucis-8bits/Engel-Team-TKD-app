@@ -108,8 +108,8 @@ const aulaController = {
     async buscarPresencasDaAula(req, res) {
         try {
             const { id } = req.params; 
-            const presencas = await presencasModel.buscarPresencasDaAula(id);
-            return res.json({ presencas }); // Padronizado como objeto
+            const presencas = await presencasModel.BuscarPresencaPorAula(id);
+            return res.json({ presencas }); 
 
         } catch (err) {
             console.error('Erro ao buscar presenças:', err);
@@ -128,7 +128,7 @@ const aulaController = {
             }
 
             const resumo = await presencasModel.ResumoPresencaAluno(id);
-            return res.json(resumo);
+            return res.json({ resumo });
 
         } catch (err) {  
             console.error('Erro ao buscar resumo de presença:', err);      

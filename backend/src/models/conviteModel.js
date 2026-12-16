@@ -1,14 +1,14 @@
 const db = require('../config/db');
 
 const conviteModel = {
-  async criarConvite(codigo, criadoPor, expiraEm) {
+  async criarConvite(codigo, adminId, alunoId, expiraEm) {
     const query = `
-      INSERT INTO convites (codigo, criado_por, expira_em)
-      VALUES ($1, $2, $3)
-      RETURNING id, codigo, expira_em, created_at
+      INSERT INTO convites (codigo, criado_por, aluno_id, expira_em)
+      VALUES ($1, $2, $3, $4)
+      RETURNING *;
     `;
-    const { rows } = await db.query(query, [codigo, criadoPor, expiraEm]);
-    return rows;
+    const result = await db.query(query, [codigo, adminId, alunoId, expiraEm]);
+    return result.rows[0];
   },
 
   async listarConvites() {

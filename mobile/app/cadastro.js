@@ -39,7 +39,7 @@ export default function Cadastro() {
       router.push('/responsavel/meu-atleta');
 
     } catch (error) {
-      const mensagem = error.response?.data?.error || 'Erro ao realizar cadastro.';
+      const mensagem = error.response?.data?.error || 'Erro ao realizar cadastro. Verifique o codigo de convite';
       Alert.alert('Erro', mensagem);
     } finally {
       setLoading(false);
@@ -56,13 +56,13 @@ export default function Cadastro() {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <Text style={styles.title}>Primeiro Acesso</Text>
-          <Text style={styles.subtitle}>Insira o código de convite que a engel team enviou para você.</Text>
+          <Text style={styles.subtitle}>Insira o código de convite que a ENGEL TEAM enviou para você.</Text>
         </View>
 
         <View style={styles.form}>
           <TextInput
             style={styles.input}
-            placeholder="Código do Convite"
+            placeholder="Código do Convite (Ex: A4F9-2B8C)"
             placeholderTextColor="#888"
             autoCapitalize="characters" 
             value={codigoConvite}
@@ -115,64 +115,16 @@ export default function Cadastro() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#0A1128', 
-  },
-  content: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 30,
-    paddingVertical: 40,
-  },
-  header: {
-    alignItems: 'center',
-    marginBottom: 40,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#FFF',
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#AAA',
-    textAlign: 'center',
-    marginTop: 10,
-  },
-  form: {
-    width: '100%',
-  },
-  input: {
-    backgroundColor: '#161F38',
-    color: '#FFF',
-    borderRadius: 8,
-    padding: 16,
-    marginBottom: 16,
-    fontSize: 16,
-    borderWidth: 1,
-    borderColor: '#2A3A5C',
-  },
-  button: {
-    backgroundColor: '#09caec', 
-    borderRadius: 8,
-    padding: 16,
-    alignItems: 'center',
-    marginTop: 10,
-  },
-  buttonText: {
-    color: '#ffffff',
-    fontSize: 16,
-    fontWeight: 'bold',
-    letterSpacing: 1,
-  },
-  linkButton: {
-    marginTop: 20,
-    alignItems: 'center',
-  },
-  linkText: {
-    color: '#00ff0d',
-    fontSize: 14,
-    fontWeight: 'bold',
-  },
+  container: { flex: 1, backgroundColor: '#0A1128', },
+  content: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 30, paddingVertical: 40, },
+  header: { alignItems: 'center', marginBottom: 40, },
+  title: { fontSize: 28, fontWeight: 'bold', color: '#FFF', },
+  subtitle: { fontSize: 16, color: '#AAA', textAlign: 'center', marginTop: 10, },
+  form: { width: '100%', },
+  input: { backgroundColor: '#161F38', color: '#FFF',  borderRadius: 8, padding: 16,
+    marginBottom: 16, fontSize: 16, borderWidth: 1, borderColor: '#2A3A5C', },
+  button: { backgroundColor: '#09caec',  borderRadius: 8, padding: 16, alignItems: 'center', marginTop: 10, },
+  buttonText: { color: '#ffffff', fontSize: 16, fontWeight: 'bold', letterSpacing: 1, },
+  linkButton: { marginTop: 20, alignItems: 'center', },
+  linkText: { color: '#00ff0d', fontSize: 14, fontWeight: 'bold', },
 });
