@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, FlatList, ActivityIndicator, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { alunoService } from '../../src/services/alunoService';
-import { MOCK_REFORCO } from '../../src/utils/mocksDatas';
+import { MOCK_REFORCO } from '../../src/utils/mocksData';
 
 export default function Reforco() {
   const [reforcos, setReforcos] = useState([]);

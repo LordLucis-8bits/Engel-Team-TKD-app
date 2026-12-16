@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, FlatList, ActivityIndicator, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { api } from '../../src/services/api';
-import { MOCK_RANKING } from '../../src/utils/mocksDatas';
+import { MOCK_RANKING } from '../../src/utils/mocksData';
 
 export default function CompeticaoPai() {
   const [ranking, setRanking] = useState([]);
