@@ -3,7 +3,7 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet, Image, KeyboardAvo
 import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { authService } from '../src/services/authService'; 
+import { authService } from '../src/services/authService';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -11,13 +11,11 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [jaCadastrado, setJaCadastrado] = useState(false);
   const router = useRouter();
-  
+
   useEffect(() => {
     async function verificarLogin() {
       const token = await AsyncStorage.getItem('@auth:token');
-      if (token) {
-        setJaCadastrado(true); 
-      }
+      if (token) setJaCadastrado(true);
     }
     verificarLogin();
   }, []);
@@ -28,39 +26,27 @@ export default function Login() {
       return;
     }
 
-    setLoading(true); 
-
+    setLoading(true);
     try {
-      const response = await authService.login(email, senha);
-      const { token, role, id } = response.data;
+      const dados = await authService.login(email, senha);
+      
+      await AsyncStorage.setItem('@auth:token', dados.token);
+      await AsyncStorage.setItem('@auth:role', dados.role);
+      await AsyncStorage.setItem('@auth:id', String(dados.id));
 
-      await AsyncStorage.setItem('@auth:token', token);
-      await AsyncStorage.setItem('@auth:role', role);
-      await AsyncStorage.setItem('@auth:id', id);
-
-      if (role === 'admin') {
-        router.push('/admin/dashboard');
-      } else if (role === 'responsavel') {
-        router.push('/responsavel/meu-atleta');
-      } else if (role === 'professor') {
-        router.push('/professor/alunos');
-      } else {
-        Alert.alert('Erro', 'Perfil não reconhecido.');
-      }
-
+      if (dados.role === 'admin') router.push('/admin/dashboard');
+      else if (dados.role === 'responsavel') router.push('/responsavel/meu-atleta');
+      else if (dados.role === 'professor') router.push('/professor/alunos');
+      else Alert.alert('Erro', 'Perfil não reconhecido.');
     } catch (error) {
-      console.error(error);
       Alert.alert('Erro', 'E-mail ou senha inválidos.');
     } finally {
-      setLoading(false); 
+      setLoading(false);
     }
   }
 
   return (
-    <KeyboardAvoidingView 
-      style={styles.container} 
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
+    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <StatusBar style="light" />
       
       <View style={styles.content}>
@@ -76,7 +62,7 @@ export default function Login() {
           <TextInput
             style={styles.input}
             placeholder="E-mail"
-            placeholderTextColor="#888"
+            placeholderTextColor="#94A3B8"
             keyboardType="email-address"
             autoCapitalize="none"
             value={email}
@@ -86,26 +72,21 @@ export default function Login() {
           <TextInput
             style={styles.input}
             placeholder="Senha"
-            placeholderTextColor="#888"
+            placeholderTextColor="#94A3B8"
             secureTextEntry
             value={senha}
             onChangeText={setSenha}
           />
 
           <TouchableOpacity style={styles.button} onPress={handleLogin} disabled={loading}>
-            {loading ? (
-              <ActivityIndicator color="#FFF" />
-            ) : (
-              <Text style={styles.buttonText}>ENTRAR</Text>
-            )}
+            {loading ? <ActivityIndicator color="#0B0E14" /> : <Text style={styles.buttonText}>ENTRAR</Text>}
           </TouchableOpacity>
 
           {!jaCadastrado && (
             <TouchableOpacity style={styles.linkButton} onPress={() => router.push('/cadastro')}>
-              <Text style={styles.linkText}>Primeiro Acesso (CPF do Aluno)</Text>
+              <Text style={styles.linkText}>Primeiro Acesso (Código do Convite)</Text>
             </TouchableOpacity>
           )}
-
         </View>
       </View>
     </KeyboardAvoidingView>
@@ -113,13 +94,14 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#050505' },
-  content: { flex: 1, justifyContent: 'center', paddingHorizontal: 30 },
-  logoArea: { alignItems: 'center', marginBottom: 50 },
-  logoImage: { width: 250, height: 150 },
+  container: { flex: 1, backgroundColor: '#0B0E14' },
+  content: { flex: 1, justifyContent: 'center', paddingHorizontal: 28 },
+  logoArea: { alignItems: 'center', marginBottom: 40 },
+  logoImage: { width: 300, height: 200 },
   form: { width: '100%' },
-  linkText: { color: '#00B0FF' },
-  input: { backgroundColor: '#00B0FF', color: '#FFF', borderRadius: 8, padding: 16, marginBottom: 16, fontSize: 16, borderWidth: 1, borderColor: '#2A3A5C',},
-  button: { backgroundColor: '#00cc22d5', borderRadius: 8, padding: 16, alignItems: 'center', marginTop: 10, },
-  buttonText: { color: '#FFF', fontSize: 16, fontWeight: 'bold', letterSpacing: 1 },
+  input: { backgroundColor: '#151A22', color: '#FFF', borderRadius: 10, padding: 16, marginBottom: 16, fontSize: 16, borderWidth: 1, borderColor: '#334155' },
+  button: { backgroundColor: '#00E676', borderRadius: 10, padding: 16, alignItems: 'center', marginTop: 6 },
+  buttonText: { color: '#0B0E14', fontSize: 16, fontWeight: 'bold', letterSpacing: 1 },
+  linkButton: { marginTop: 20, alignItems: 'center', paddingVertical: 10 },
+  linkText: { color: '#00B0FF', fontSize: 14, fontWeight: 'bold' },
 });

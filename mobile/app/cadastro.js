@@ -1,87 +1,69 @@
-import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform, Alert, ActivityIndicator, ScrollView } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Image, KeyboardAvoidingView, Platform, Alert, ActivityIndicator } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { authService } from '../src/services/authService'; 
+import { authService } from '../src/services/authService';
 
-export default function Cadastro() {
-  const [codigoConvite, setCodigoConvite] = useState('');
-  const [nomePai, setNomePai] = useState('');
+export default function Login() {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [loading, setLoading] = useState(false);
+  const [jaCadastrado, setJaCadastrado] = useState(false);
   const router = useRouter();
 
-  async function handleCadastro() {
-    if (!codigoConvite || !nomePai || !email || !senha) {
-      Alert.alert('Atenção', 'Preencha todos os campos.');
+  useEffect(() => {
+    async function verificarLogin() {
+      const token = await AsyncStorage.getItem('@auth:token');
+      if (token) setJaCadastrado(true);
+    }
+    verificarLogin();
+  }, []);
+
+  async function handleLogin() {
+    if (!email || !senha) {
+      Alert.alert('Atenção', 'Preencha o e-mail e a senha.');
       return;
     }
 
     setLoading(true);
     try {
-      const dados = await authService.cadastrarResponsavel({
-        codigo_convite: codigoConvite,
-        nome_pai: nomePai,
-        email_pai: email,
-        senha_pai: senha
-      });
-
+      const dados = await authService.login(email, senha);
+      
       await AsyncStorage.setItem('@auth:token', dados.token);
       await AsyncStorage.setItem('@auth:role', dados.role);
-      
-      if (dados.aluno_id) {
-        await AsyncStorage.setItem('@auth:aluno_id', String(dados.aluno_id));
-      }
+      await AsyncStorage.setItem('@auth:id', String(dados.id));
 
-      Alert.alert('Sucesso', 'Cadastro realizado!');
-      router.push('/responsavel/meu-atleta');
-
+      if (dados.role === 'admin') router.push('/admin/dashboard');
+      else if (dados.role === 'responsavel') router.push('/responsavel/meu-atleta');
+      else if (dados.role === 'professor') router.push('/professor/alunos');
+      else Alert.alert('Erro', 'Perfil não reconhecido.');
     } catch (error) {
-      const mensagem = error.response?.data?.error || 'Erro ao realizar cadastro. Verifique o codigo de convite';
-      Alert.alert('Erro', mensagem);
+      Alert.alert('Erro', 'E-mail ou senha inválidos.');
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <KeyboardAvoidingView 
-      style={styles.container} 
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
+    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <StatusBar style="light" />
       
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.header}>
-          <Text style={styles.title}>Primeiro Acesso</Text>
-          <Text style={styles.subtitle}>Insira o código de convite que a ENGEL TEAM enviou para você.</Text>
+      <View style={styles.content}>
+        {/* LOGO MAIOR */}
+        <View style={styles.logoArea}>
+          <Image 
+            source={require('../src/assets/logo.png')}
+            style={styles.logoImage}
+            resizeMode="contain"
+          />
         </View>
 
         <View style={styles.form}>
           <TextInput
             style={styles.input}
-            placeholder="Código do Convite (Ex: A4F9-2B8C)"
-            placeholderTextColor="#888"
-            autoCapitalize="characters" 
-            value={codigoConvite}
-            onChangeText={setCodigoConvite}
-          />
-
-          <TextInput
-            style={styles.input}
-            placeholder="Seu Nome Completo"
-            placeholderTextColor="#888"
-            autoCapitalize="words"
-            value={nomePai}
-            onChangeText={setNomePai}
-          />
-          
-          <TextInput
-            style={styles.input}
-            placeholder="Seu E-mail"
-            placeholderTextColor="#888"
+            placeholder="E-mail"
+            placeholderTextColor="#94A3B8"
             keyboardType="email-address"
             autoCapitalize="none"
             value={email}
@@ -90,41 +72,55 @@ export default function Cadastro() {
           
           <TextInput
             style={styles.input}
-            placeholder="Crie uma Senha"
-            placeholderTextColor="#888"
+            placeholder="Senha"
+            placeholderTextColor="#94A3B8"
             secureTextEntry
             value={senha}
             onChangeText={setSenha}
           />
 
-          <TouchableOpacity style={styles.button} onPress={handleCadastro} disabled={loading}>
-            {loading ? (
-              <ActivityIndicator color="#FFF" />
-            ) : (
-              <Text style={styles.buttonText}>CADASTRAR E ENTRAR</Text>
-            )}
+          <TouchableOpacity style={styles.button} onPress={handleLogin} disabled={loading}>
+            {loading ? <ActivityIndicator color="#0B0E14" /> : <Text style={styles.buttonText}>ENTRAR</Text>}
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.linkButton} onPress={() => router.back()}>
-            <Text style={styles.linkText}>Já tenho conta. Fazer Login.</Text>
-          </TouchableOpacity>
+          {!jaCadastrado && (
+            <TouchableOpacity style={styles.linkButton} onPress={() => router.push('/cadastro')}>
+              <Text style={styles.linkText}>Primeiro Acesso (Código do Convite)</Text>
+            </TouchableOpacity>
+          )}
         </View>
-      </ScrollView>
+      </View>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0A1128', },
-  content: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 30, paddingVertical: 40, },
-  header: { alignItems: 'center', marginBottom: 40, },
-  title: { fontSize: 28, fontWeight: 'bold', color: '#FFF', },
-  subtitle: { fontSize: 16, color: '#AAA', textAlign: 'center', marginTop: 10, },
-  form: { width: '100%', },
-  input: { backgroundColor: '#161F38', color: '#FFF',  borderRadius: 8, padding: 16,
-    marginBottom: 16, fontSize: 16, borderWidth: 1, borderColor: '#2A3A5C', },
-  button: { backgroundColor: '#09caec',  borderRadius: 8, padding: 16, alignItems: 'center', marginTop: 10, },
-  buttonText: { color: '#ffffff', fontSize: 16, fontWeight: 'bold', letterSpacing: 1, },
-  linkButton: { marginTop: 20, alignItems: 'center', },
-  linkText: { color: '#00ff0d', fontSize: 14, fontWeight: 'bold', },
+  container: { flex: 1, backgroundColor: '#0B0E14' },
+  content: { flex: 1, justifyContent: 'center', paddingHorizontal: 28 },
+  logoArea: { alignItems: 'center', marginBottom: 40 },
+  logoImage: { 
+    width: 300,  
+    height: 200, 
+  },
+  form: { width: '100%' },
+  input: {
+    backgroundColor: '#151A22',
+    color: '#FFF',
+    borderRadius: 10,
+    padding: 16,
+    marginBottom: 16,
+    fontSize: 16,
+    borderWidth: 1,
+    borderColor: '#334155',
+  },
+  button: {
+    backgroundColor: '#00E676',
+    borderRadius: 10,
+    padding: 16,
+    alignItems: 'center',
+    marginTop: 6,
+  },
+  buttonText: { color: '#0B0E14', fontSize: 16, fontWeight: 'bold', letterSpacing: 1 },
+  linkButton: { marginTop: 20, alignItems: 'center', paddingVertical: 10 },
+  linkText: { color: '#00B0FF', fontSize: 14, fontWeight: 'bold' },
 });
