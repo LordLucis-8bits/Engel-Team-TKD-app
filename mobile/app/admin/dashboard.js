@@ -47,7 +47,6 @@ export default function DashboardAdmin() {
 
   const labelsGrafico = dados.evolucaoEquipe?.labels || ["Sem dados"];
   const valoresGrafico = dados.evolucaoEquipe?.valores || [0];
- 
   const listaAlunos = dados.rendimentoAnual || [];
 
   return (
@@ -63,13 +62,17 @@ export default function DashboardAdmin() {
           <Text style={styles.cardLabel}>Total de Alunos</Text>
         </View>
         <View style={styles.cardHalf}>
-          <Text style={styles.cardNumero}>85%</Text>
+          <Text style={styles.cardNumero}>{dados.presencaMedia ?? 0}%%</Text>
           <Text style={styles.cardLabel}>Presença Média</Text>
         </View>
       </View>
+      <View style={styles.cardFull}>
+        <Text style={styles.cardNumero}>{dados.mediaGeral ?? 0}</Text>
+        <Text style={styles.cardLabel}>Média Geral de Notas</Text>
+      </View>
 
       <View style={styles.cardGrafico}>
-        <Text style={styles.tituloGrafico}>EVOLUÇÃO DAS NOTAS (EQUIPE)</Text>
+        <Text style={styles.tituloGrafico}>EVOLUÇÃO DAS NOTAS DA EQUIPE</Text>
         <LineChart
           data={{
             labels: labelsGrafico,
@@ -95,7 +98,7 @@ export default function DashboardAdmin() {
       </View>
 
       <View style={styles.cardFaltas}>
-        <Text style={styles.tituloFaltas}>RENDIMENTO ANUAL POR ALUNO</Text>
+        <Text style={styles.tituloFaltas}>LISTA DE PRESENÇAS</Text>
         
         {listaAlunos.map((aluno, index) => (
           <View key={aluno.aluno_id} style={styles.linhaFalta}>
@@ -129,6 +132,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: CORES.fundo, padding: 20 },
   header: { marginBottom: 20, marginTop: 20 },
   headerTitle: { color: CORES.texto, fontSize: 24, fontWeight: 'bold' },
+  cardFull: { backgroundColor: CORES.card, borderRadius: 16, padding: 20, marginBottom: 20, alignItems: 'center', borderWidth: 1, borderColor: CORES.borda },
   headerSubtitle: { color: CORES.subtexto, fontSize: 16 },
   row: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 },
   cardHalf: { backgroundColor: CORES.card, borderRadius: 16, padding: 20, width: '48%', alignItems: 'center', borderWidth: 1, borderColor: CORES.borda },

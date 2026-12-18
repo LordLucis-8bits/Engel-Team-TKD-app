@@ -37,11 +37,11 @@ export default function AdminLayout() {
       <Tabs.Screen name="responsavel/editar/[id]" options={{ href: null }} />
       <Tabs.Screen name="responsavel/[id]" options={{ href: null }} />
 
-      <Tabs.Screen name="aulas/nova" options={{ href: null }} />
-      <Tabs.Screen name="aulas/[id]" options={{ href: null }} />
+      <Tabs.Screen name="aula/nova" options={{ href: null }} />
+      <Tabs.Screen name="aula/[id]" options={{ href: null }} />
 
-      <Tabs.Screen name="competicoes/nova" options={{ href: null }} />
-      <Tabs.Screen name="competicoes/[id]" options={{ href: null }} />
+      <Tabs.Screen name="competicao/nova" options={{ href: null }} />
+      <Tabs.Screen name="competicao/[id]" options={{ href: null }} />
     </Tabs>
   );
 }

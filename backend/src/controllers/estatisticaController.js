@@ -6,13 +6,15 @@ const estatisticaController = {
         try {
             const ano = req.query.ano || new Date().getFullYear();
     
-            const [totalAlunos, evolucaoEquipe, rendimentoAnual] = await Promise.all([
+            const [totalAlunos, evolucaoSemestralEquipe, rendimentoAnualAluno, presencaMediaEquipe, notasMediaEquipe] = await Promise.all([
                 estatisticaModel.buscarTotalAlunos(),
                 estatisticaModel.buscarEvolucaoSemestralEquipe(ano),
-                estatisticaModel.buscarMediaAnualPorAluno(ano)
+                estatisticaModel.buscarMediaAnualPorAluno(ano),
+                estatisticaModel.buscarPresencaMediaEquipe(),
+                estatisticaModel.buscarMediaNotasEquipe(ano)
             ]);
 
-            return res.json({ totalAlunos, evolucaoEquipe, rendimentoAnual });
+            return res.json({ totalAlunos, evolucaoSemestralEquipe, rendimentoAnualAluno, presencaMediaEquipe, notasMediaEquipe });
         } catch (err) {
             console.error('Erro ao buscar dashboard admin:', err);
             return res.status(500).json({ error: 'Erro ao buscar estatísticas gerais' });

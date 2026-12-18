@@ -27,6 +27,17 @@ const EstatisticaModel = {
             valores: rows.map(r => formatarMedia(r.media)) 
         };
     },
+    
+    async buscarPresencaMediaEquipe() {
+        const query = `
+            SELECT 
+            ROUND((SUM(CASE WHEN presente = true THEN 1 ELSE 0 END):
+            :numeric / NULLIF(COUNT(*), 0)) * 100) AS presenca_media
+            FROM presencas;
+        `;
+        const result = await db.query(query);
+        return parseInt(result.rows[0].presenca_media, 10) || 0;
+    },
 
     async buscarMediaAnualPorAluno(ano = new Date().getFullYear()) {
         const query = `
@@ -57,6 +68,16 @@ const EstatisticaModel = {
             total_faltas_ano: parseInt(row.total_faltas_ano, 10)
         }));
     },
+    
+    async buscarMediaNotasEquipe(ano = new Date().getFullYear()) {
+        const query = `
+            SELECT AVG(media_geral) AS media
+            FROM boletins
+            WHERE EXTRACT(YEAR FROM created_at) = $1;
+            `;
+            const result = await db.query(query, [ano]);
+            return formatarMedia(result.rows[0]?.media);
+        },
  
     async buscarDadosGraficoAluno(alunoId, ano = new Date().getFullYear()) {
         const query = `
