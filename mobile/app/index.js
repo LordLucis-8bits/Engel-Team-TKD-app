@@ -25,21 +25,29 @@ export default function Login() {
       Alert.alert('Atenção', 'Preencha o e-mail e a senha.');
       return;
     }
-
+    
     setLoading(true);
     try {
       const dados = await authService.login(email, senha);
-      
-      await AsyncStorage.setItem('@auth:token', dados.token);
-      await AsyncStorage.setItem('@auth:role', dados.role);
-      await AsyncStorage.setItem('@auth:id', String(dados.id));
+      const { token, usuario } = dados;
+  
+      await AsyncStorage.setItem('@auth:token', token);    
+      await AsyncStorage.setItem('@auth:role', usuario.role);    
+      await AsyncStorage.setItem('@auth:id', String(usuario.id));    
+      await AsyncStorage.setItem('@auth:nome', usuario.nome);
 
-      if (dados.role === 'admin') router.push('/admin/dashboard');
-      else if (dados.role === 'responsavel') router.push('/responsavel/meu-atleta');
-      else if (dados.role === 'professor') router.push('/professor/alunos');
-      else Alert.alert('Erro', 'Perfil não reconhecido.');
+      if (usuario.role === 'admin') {
+        router.push('/admin/dashboard');
+      } else if (usuario.role === 'responsavel') {
+        router.push('/responsavel/meu-atleta');
+      } else if (usuario.role === 'professor') {
+        router.push('/professor/alunos');
+      } else {
+        Alert.alert('Erro', 'Perfil não reconhecido.');
+      }
     } catch (error) {
-      Alert.alert('Erro', 'E-mail ou senha inválidos.');
+      console.error('Erro no login:', error.response?.data || error.message);
+      Alert.alert('Erro', error.response?.data?.error || 'Não foi possível fazer login.');
     } finally {
       setLoading(false);
     }
@@ -94,7 +102,7 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0B0E14' },
+  container: { flex: 1, backgroundColor: '#000000' },
   content: { flex: 1, justifyContent: 'center', paddingHorizontal: 28 },
   logoArea: { alignItems: 'center', marginBottom: 40 },
   logoImage: { width: 300, height: 200 },

@@ -3,7 +3,7 @@ const path = require('path');
 const app = express();
 
 app.use(express.json());
-app.use('/uploads', express.static(path.resolve(__dirname, '..', 'uploads')));
+app.use('/uploads', express.static(path.resolve(__dirname, 'uploads')));
 
 const authRoutes = require('./src/routes/authRoutes');
 const adminRoutes = require('./src/routes/adminRoutes');
@@ -28,6 +28,9 @@ app.use('/responsaveis', responsavelRoutes);
 app.use('/reforcos', reforcoRoutes);
 
 const PORT = process.env.PORT || 3000;
+
+app.get('/health', (req, res) => res.json({ ok: true }));
+
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`Servidor rodando na porta ${PORT}`);
 });
