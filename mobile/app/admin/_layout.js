@@ -1,13 +1,21 @@
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function AdminLayout() {
+  const insets = useSafeAreaInsets();
+
   return (
-    <Tabs screenOptions={{ 
-      tabBarStyle: { backgroundColor: '#151A22', borderTopColor: '#1F2937', height: 65, paddingBottom: 10 },
+    <Tabs screenOptions={{
+      tabBarStyle: {
+        backgroundColor: '#151A22',
+        borderTopColor: '#1F2937',
+        height: 65 + insets.bottom,
+        paddingBottom: 10 + insets.bottom,
+      },
       tabBarActiveTintColor: '#00E676',
       tabBarInactiveTintColor: '#8F9BB3',
-      headerShown: false 
+      headerShown: false,
     }}>
       <Tabs.Screen 
         name="dashboard" 
@@ -33,7 +41,7 @@ export default function AdminLayout() {
       <Tabs.Screen name="aluno/novo" options={{ href: null }} />
       <Tabs.Screen name="aluno/editar/[id]" options={{ href: null }} />
       <Tabs.Screen name="aluno/[id]" options={{ href: null }} />
-      
+
       <Tabs.Screen name="responsavel/editar/[id]" options={{ href: null }} />
       <Tabs.Screen name="responsavel/[id]" options={{ href: null }} />
 
