@@ -4,9 +4,9 @@ const { parseDataNascimento, formatarAluno } = require('../utils/formatters');
 const alunoController = {
   async store(req, res) {
     try {
-      const dados = req.body;
+      const dados = req.body || {};
 
-      if (!dados.nome || !dados.sexo || !dados.faixa) {
+      if (!dados.nome || !dados.sexo || !dados.faixa || !dados.tipoFaixa) {
         return res.status(400).json({ error: 'nome, sexo e faixa são obrigatórios.' });
       }
 
@@ -61,7 +61,7 @@ const alunoController = {
   async update(req, res) {
     try {  
       const { id } = req.params;
-      const dadosAtualizados = { ...req.body };
+      const dadosAtualizados = { ...(req.body || {}) };
 
       const alunoExistente = await alunoModel.buscarAlunoPorId(id, req.user.role === 'responsavel' ? req.user.id : null);
 
@@ -70,13 +70,11 @@ const alunoController = {
       }
 
       if (req.user.role === 'responsavel') {
-        delete dadosAtualizados.nome;
+        delete dadosAtualizados.sexo;
         delete dadosAtualizados.faixa;
         delete dadosAtualizados.tipoFaixa;
-        delete dadosAtualizados.responsavel_id;
         delete dadosAtualizados.bolsa_atleta;
-        delete dadosAtualizados.dataNascimento;
-        delete dadosAtualizados.sexo;
+        delete dadosAtualizados.responsavel_id;
       }
 
       if (dadosAtualizados.altura) {
