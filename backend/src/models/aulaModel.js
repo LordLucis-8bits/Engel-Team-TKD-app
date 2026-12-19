@@ -54,7 +54,7 @@ const AulaModel = {
         const values = []
 
         if (tipo_faixa && tipo_faixa !== 'Todas') {
-            query += 'WHERE tipoFaixa = $1'
+            query += ' WHERE tipoFaixa = $1'
             values.push(tipo_faixa)
         }
 

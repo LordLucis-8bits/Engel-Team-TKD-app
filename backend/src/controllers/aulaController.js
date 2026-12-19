@@ -90,7 +90,7 @@ const aulaController = {
     async registrarPresenca(req, res) {
         try {
             const { id } = req.params;
-            const { aluno_id, presente } = req.body;
+            const { aluno_id, presente } = req.body || {};
 
             if (!aluno_id || presente === undefined) {
                 return res.status(400).json({ error: 'aluno_id e presente são obrigatórios' });

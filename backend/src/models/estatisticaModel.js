@@ -31,8 +31,10 @@ const EstatisticaModel = {
     async buscarPresencaMediaEquipe() {
         const query = `
             SELECT 
-            ROUND((SUM(CASE WHEN presente = true THEN 1 ELSE 0 END):
-            :numeric / NULLIF(COUNT(*), 0)) * 100) AS presenca_media
+            ROUND(
+            (CAST(SUM(CASE WHEN presente = true THEN 1 ELSE 0 END) AS numeric)
+            / NULLIF(COUNT(*), 0)) * 100
+            ) AS presenca_media
             FROM presencas;
         `;
         const result = await db.query(query);
@@ -70,14 +72,10 @@ const EstatisticaModel = {
     },
     
     async buscarMediaNotasEquipe(ano = new Date().getFullYear()) {
-        const query = `
-            SELECT AVG(media_geral) AS media
-            FROM boletins
-            WHERE EXTRACT(YEAR FROM created_at) = $1;
-            `;
-            const result = await db.query(query, [ano]);
-            return formatarMedia(result.rows[0]?.media);
-        },
+        const query = `... WHERE EXTRACT(YEAR FROM created_at) = $1`;
+        const result = await db.query(query, [Number(ano)]);
+        return formatarMedia(result.rows[0]?.media);
+    },
  
     async buscarDadosGraficoAluno(alunoId, ano = new Date().getFullYear()) {
         const query = `

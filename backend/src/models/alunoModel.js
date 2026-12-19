@@ -50,9 +50,7 @@ const AlunoModel = {
             faixa,
             foto,
             bolsa_atleta,
-            escola,
-            ano_escolar,
-            EXTRACT(YEAR FROM AGE(dataNascimento::date)) AS idade
+            EXTRACT(YEAR FROM AGE(NULLIF(dataNascimento, '')::date)) AS idade
             FROM alunos 
             ORDER BY nome ASC
             LIMIT $1 OFFSET $2;

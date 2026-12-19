@@ -62,7 +62,7 @@ export default function DashboardAdmin() {
           <Text style={styles.cardLabel}>Total de Alunos</Text>
         </View>
         <View style={styles.cardHalf}>
-          <Text style={styles.cardNumero}>{dados.presencaMedia ?? 0}%%</Text>
+          <Text style={styles.cardNumero}>{dados.presencaMedia ?? 0}%</Text>
           <Text style={styles.cardLabel}>Presença Média</Text>
         </View>
       </View>

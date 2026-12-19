@@ -10,7 +10,7 @@ const competicoesController = {
         return res.status(400).json({ error: 'Aluno, data da competição e nome do campeonato são obrigatórios.' });
       }
 
-      const competicao = await competicaoModel.registrarCompeticao({
+      const competicao = await competicaoModel.adicionarCompeticao({
         aluno_id,
         data_competicao,
         nome_campeonato,

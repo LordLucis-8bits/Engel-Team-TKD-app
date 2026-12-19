@@ -2,9 +2,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-export default function AdminLayout() {
-  const insets = useSafeAreaInsets(); 
-
+export default function AdminLayout() { 
   return (
     <SafeAreaProvider>
       <StatusBar style="light" backgroundColor="#0B0E14" />

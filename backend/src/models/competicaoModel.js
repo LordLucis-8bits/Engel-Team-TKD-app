@@ -25,7 +25,7 @@ const CompeticaoModel = {
       GROUP BY nome_campeonato
       ORDER BY total_pontos_equipe DESC;
     `;
-    const result = await db.query(query, [ano]);
+    const result = await db.query(query, [Number(ano)]);
     return result.rows;
   },
 
@@ -61,37 +61,36 @@ const CompeticaoModel = {
 
   async listarRanking(ano = new Date().getFullYear()) {
     const query = `
-        SELECT 
-        a.id AS aluno_id,
-        a.nome AS aluno_nome,
-        a.faixa,
-        a.foto,
-        COUNT(c.id) AS total_campeonatos,
-        COALESCE(SUM(c.pontos), 0) AS total_pontos
-        FROM alunos a
-        LEFT JOIN competicoes c 
-        ON a.id = c.aluno_id 
-        AND EXTRACT(YEAR FROM c.data_competicao) = $1
-        GROUP BY a.id, a.nome, a.faixa, a.foto
-        ORDER BY total_pontos DESC, a.nome ASC
-      `;
-
+      SELECT 
+      a.id AS aluno_id,
+      a.nome AS aluno_nome,
+      a.faixa,
+      a.foto,
+      COUNT(c.id) AS total_campeonatos,
+      COALESCE(SUM(c.pontos), 0) AS total_pontos
+      FROM alunos a
+      LEFT JOIN competicoes c 
+      ON a.id = c.aluno_id 
+      AND EXTRACT(YEAR FROM c.data_competicao) = $1
+      GROUP BY a.id, a.nome, a.faixa, a.foto
+      ORDER BY total_pontos DESC, a.nome ASC
+    `;
+      
     const { rows } = await db.query(query, [ano]);
-    return rows.map(row => ({
-      ...row,
-      total_campeonatos: parseInt(row.total_campeonatos, 10),
+    return rows.map(row => ({...row, total_campeonatos: parseInt(row.total_campeonatos, 10),
       total_pontos: parseInt(row.total_pontos, 10)
     }));
   },
-
+    
   async excluirCompeticao(id) {
     const query = 'DELETE FROM competicoes WHERE id = $1 RETURNING *;';
     const values = [id];
     const result = await db.query(query, values);
-
+      
     if (result.rows.length === 0) {
       throw new Error('Competição não encontrado');
     }
+    
     return result.rows[0];
   }
 };
