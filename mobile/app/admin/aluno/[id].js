@@ -3,19 +3,27 @@ import { View, Text, StyleSheet, ScrollView, Image, TouchableOpacity, ActivityIn
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { BotaoGerarConvite } from '../../../src/components/BotaoGerarConvite';
-import { adminService } from '../../../src/services/adminService';
+import { alunoService } from '../../../src/services/alunoService';
+import { responsavelService } from '../../../src/services/responsavelService';
 
 export default function DetalhesAluno() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
   const [aluno, setAluno] = useState(null);
+  const [responsavel, setResponsavel] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function carregar() {
       try {
-        const dados = await adminService.buscarAlunoPorId(id);
+        const dados = await alunoService.buscarAlunoPorId(id);
         setAluno(dados);
+
+        if (dados.responsavel_id) {
+          const resp = await responsavelService.buscarPorId(dados.responsavel_id);
+          setResponsavel(resp);
+        }
+
       } catch (error) {
         Alert.alert('Erro', 'Não foi possível carregar o aluno.');
       } finally {
@@ -35,7 +43,7 @@ export default function DetalhesAluno() {
           text: 'Sim, Excluir', style: 'destructive',
           onPress: async () => {
             try {
-              await adminService.deletarAluno(id);
+              await alunoService.deletarAluno(id);
               Alert.alert('Sucesso', 'Aluno excluído com sucesso.');
               router.replace('/admin/alunos'); 
             } catch (error) {
@@ -52,12 +60,17 @@ export default function DetalhesAluno() {
 
   return (
     <ScrollView style={styles.container}>
-      {/* Card do Aluno */}
       <View style={styles.card}>
-        <Image source={{ uri: aluno.fotoUrl }} style={styles.foto} />
+        <Image 
+          source={{ uri: aluno.fotoUrl || 'https://via.placeholder.com/150' }} 
+          style={styles.foto} 
+        />
         <Text style={styles.nome}>{aluno.nome}</Text>
-        <Text style={styles.detalhes}>Faixa {aluno.faixa} • {aluno.categoria}</Text>
-        <Text style={styles.detalhes}>Escola: {aluno.escola || 'Não informada'}</Text>
+        <Text style={styles.detalhes}>Faixa {aluno.faixa}</Text>
+        <Text style={styles.detalhes}>Sexo: {aluno.sexo || 'Não informado'}</Text>
+        <Text style={styles.detalhes}>Altura: {aluno.altura ? `${aluno.altura} cm` : 'Não informada'}</Text>
+        <Text style={styles.detalhes}>Bolsa Atleta: {aluno.bolsa_atleta ? 'Sim' : 'Não'}</Text>
+        <Text style={styles.detalhes}>Responsável: {responsavel?.nome || 'Não informado'}</Text>
       </View>
 
       <View style={styles.cardConvidado}>

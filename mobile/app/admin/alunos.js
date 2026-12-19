@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, FlatList, Image, TouchableOpacity, ActivityIndicator, TextInput } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { alunoService } from '../../src/services/alunoService';
 import { MOCK_ALUNOS } from '../../src/utils/mocksData';
@@ -11,20 +11,22 @@ export default function AlunosAdmin() {
   const [busca, setBusca] = useState('');
   const router = useRouter();
 
-  useEffect(() => {
-    async function carregarAlunos() {
-      try {
-        const dados = await alunoService.listarAlunos();
-        setAlunos(dados);
-      } catch (error) {
-        console.error('Erro ao buscar alunos:', error);
-        setAlunos(MOCK_ALUNOS); 
-      } finally {
-        setLoading(false);
+  useFocusEffect(
+    useCallback(() => {
+      async function carregarAlunos() {
+        try {
+          const dados = await alunoService.listarAlunos();
+          setAlunos(dados);
+        } catch (error) {
+          console.error('Erro ao buscar alunos:', error);
+          setAlunos(MOCK_ALUNOS);
+        } finally {
+          setLoading(false);
+        }
       }
-    }
     carregarAlunos();
-  }, []);
+  }, [])
+);
 
   const alunosFiltrados = alunos.filter(a => 
     a.nome.toLowerCase().includes(busca.toLowerCase())
@@ -64,7 +66,8 @@ export default function AlunosAdmin() {
             />
             <View style={styles.info}>
               <Text style={styles.nome}>{item.nome}</Text>
-              <Text style={styles.detalhes}>Faixa {item.faixa} • {item.categoria}</Text>
+              <Text style={styles.detalhes}>Faixa {item.faixa}</Text>
+              <Text style={styles.detalhes}>Data de Nascimento {item.dataNascimento}</Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color="#00E676" />
           </TouchableOpacity>

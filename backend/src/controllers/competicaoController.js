@@ -48,8 +48,8 @@ const competicoesController = {
   async listarRanking(req, res) {
     try {
       const ano = req.query.ano || new Date().getFullYear();
-      const ranking = await competicaoModel.listarRanking(ano);
-      return res.json({ ano, ranking });
+      const ranking = await competicaoModel.listarRanking(Number(ano));
+      return res.json({ ranking });
     } catch (err) {
       console.error('Erro ao buscar ranking:', err);
       return res.status(500).json({ error: 'Erro ao carregar ranking de competições.' });

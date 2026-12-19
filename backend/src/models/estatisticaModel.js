@@ -20,7 +20,7 @@ const EstatisticaModel = {
             ORDER BY periodo ASC;
         `;
         
-        const { rows } = await db.query(query, [ano]);
+        const { rows } = await db.query(query, [Number(ano)]);
         
         return {
             labels: rows.map(r => r.periodo),
@@ -72,7 +72,12 @@ const EstatisticaModel = {
     },
     
     async buscarMediaNotasEquipe(ano = new Date().getFullYear()) {
-        const query = `... WHERE EXTRACT(YEAR FROM created_at) = $1`;
+        const query = `
+            SELECT AVG(media_geral) AS media
+            FROM boletins
+            WHERE EXTRACT(YEAR FROM created_at) = $1;
+        `;
+        
         const result = await db.query(query, [Number(ano)]);
         return formatarMedia(result.rows[0]?.media);
     },

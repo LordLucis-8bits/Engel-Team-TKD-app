@@ -60,7 +60,7 @@ const AlunoModel = {
         return result.rows;
     },
     
-    async buscarAlunoPorId(id, responsavel_id = null) {
+    async buscarPorId(id, responsavel_id = null) {
         let query = 'SELECT * FROM alunos WHERE id = $1';
         const values = [id];
         

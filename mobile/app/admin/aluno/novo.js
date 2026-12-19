@@ -10,6 +10,7 @@ export default function NovoAluno() {
   
   const [nome, setNome] = useState('');
   const [faixa, setFaixa] = useState('');
+  const [tipoFaixa, setTipoFaixa] = useState('');
   const [sexo, setSexo] = useState('');
   const [bolsa, setBolsa] = useState(false);
 
@@ -22,7 +23,7 @@ export default function NovoAluno() {
     setLoading(true);
     try {
       await alunoService.cadastrarAluno({ 
-        nome, faixa, sexo, bolsa_atleta: bolsa 
+        nome, sexo, faixa, tipoFaixa, bolsa_atleta: bolsa 
       });
       Alert.alert('Sucesso', 'Aluno cadastrado!');
       router.back();
@@ -46,11 +47,14 @@ export default function NovoAluno() {
         <Text style={styles.label}>Nome Completo</Text>
         <TextInput style={styles.input} value={nome} onChangeText={setNome} placeholder="Ex: João Pedro" placeholderTextColor="#8F9BB3" />
 
+        <Text style={styles.label}>Sexo</Text>
+        <TextInput style={styles.input} value={sexo} onChangeText={setSexo} placeholder="Sexo do Aluno" placeholderTextColor="#8F9BB3" />
+
         <Text style={styles.label}>Faixa</Text>
         <TextInput style={styles.input} value={faixa} onChangeText={setFaixa} placeholder="Ex: Azul" placeholderTextColor="#8F9BB3" />
 
-        <Text style={styles.label}>Sexo</Text>
-        <TextInput style={styles.input} value={sexo} onChangeText={setSexo} placeholder="Sexo do Aluno" placeholderTextColor="#8F9BB3" />
+        <Text style={styles.label}>Tipo de Faixa</Text>
+        <TextInput style={styles.input} value={tipoFaixa} onChangeText={setTipoFaixa} placeholder="Ex: Colorida ou Preta  " placeholderTextColor="#8F9BB3" />
 
         <View style={styles.switchContainer}>
           <Text style={styles.label}>Bolsa Atleta</Text>

@@ -4,7 +4,8 @@ const alunoModel = require('../models/alunoModel');
 const estatisticaController = {
     async dashboardAdmin(req, res) {
         try {
-            const ano = req.query.ano || new Date().getFullYear();
+            const anoQuery = req.query.ano;
+            const ano = anoQuery ? Number(anoQuery) : new Date().getFullYear();
     
             const [totalAlunos, evolucaoSemestralEquipe, rendimentoAnualAluno, presencaMediaEquipe, notasMediaEquipe] = await Promise.all([
                 estatisticaModel.buscarTotalAlunos(),

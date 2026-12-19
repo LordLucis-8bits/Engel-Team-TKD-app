@@ -37,7 +37,7 @@ const alunoController = {
 
   async show(req, res) {
     try {
-      const { id } = req.user.id;
+      const { id } = req.params;
       const aluno = await alunoModel.buscarPorId(id);
 
       if (!aluno) {
@@ -63,7 +63,7 @@ const alunoController = {
       const { id } = req.params;
       const dadosAtualizados = { ...(req.body || {}) };
 
-      const alunoExistente = await alunoModel.buscarAlunoPorId(id, req.user.role === 'responsavel' ? req.user.id : null);
+      const alunoExistente = await alunoModel.buscarPorId(id, req.user.role === 'responsavel' ? req.user.id : null);
 
       if (!alunoExistente) {
         return res.status(403).json({ error: 'Acesso negado. Este aluno não pertence a você.' });
@@ -128,7 +128,7 @@ const alunoController = {
   async destroy(req, res) {
     try {
       const id = req.params.id;
-      const aluno = await alunoModel.buscarAlunoPorId(id);
+      const aluno = await alunoModel.buscarPorId(id);
       
       if (!aluno) {
         return res.status(404).json({ error: 'Aluno não encontrado' });

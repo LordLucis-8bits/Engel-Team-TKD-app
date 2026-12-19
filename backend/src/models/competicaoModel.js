@@ -76,7 +76,7 @@ const CompeticaoModel = {
       ORDER BY total_pontos DESC, a.nome ASC
     `;
       
-    const { rows } = await db.query(query, [ano]);
+    const { rows } = await db.query(query, [Number(ano)]);
     return rows.map(row => ({...row, total_campeonatos: parseInt(row.total_campeonatos, 10),
       total_pontos: parseInt(row.total_pontos, 10)
     }));
