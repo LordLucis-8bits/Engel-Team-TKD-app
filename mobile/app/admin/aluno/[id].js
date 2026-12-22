@@ -89,18 +89,15 @@ export default function DetalhesAluno() {
   if (loading) return <View style={styles.center}><ActivityIndicator size="large" color="#00E676" /></View>;
   if (!aluno) return <View style={styles.center}><Text style={{ color: '#FFF' }}>Aluno não encontrado.</Text></View>;
 
-  // Dados para o gráfico de notas
   const labelsNotas = boletins.map(b => (b.periodo || '').replace(' Bimestre', 'º'));
   const valoresNotas = boletins.map(b => Number(b.media_geral) || 0);
 
-  // Dados para o gráfico de frequência
   const totalAulas = presenca?.total_aulas || 0;
   const faltas = presenca?.faltas || 0;
   const presencas = totalAulas - faltas;
 
   return (
     <ScrollView style={styles.container}>
-      {/* Card do Aluno */}
       <View style={styles.card}>
         <Image
           source={{ uri: aluno.fotoUrl || 'https://via.placeholder.com/150' }}
@@ -137,7 +134,6 @@ export default function DetalhesAluno() {
         </View>
       )}
 
-      {/* Gráfico de Frequência */}
       {presenca && (
         <View style={styles.cardGrafico}>
           <Text style={styles.tituloGrafico}>FREQUÊNCIA NOS TREINOS</Text>
@@ -163,7 +159,6 @@ export default function DetalhesAluno() {
         </View>
       )}
 
-      {/* Acesso do Responsável */}
       <View style={styles.cardConvidado}>
         <Text style={styles.tituloSecao}>Acesso do Responsável</Text>
         {aluno.responsavel_id ? (
@@ -179,7 +174,6 @@ export default function DetalhesAluno() {
         )}
       </View>
 
-      {/* Ações */}
       <View style={styles.acoesContainer}>
         <TouchableOpacity
           style={[styles.botaoAcao, { borderColor: '#00E676' }]}
