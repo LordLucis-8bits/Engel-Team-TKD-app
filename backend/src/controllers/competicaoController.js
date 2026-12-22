@@ -49,7 +49,7 @@ const competicoesController = {
     try {
       const ano = req.query.ano || new Date().getFullYear();
       const ranking = await competicaoModel.listarRanking(Number(ano));
-      return res.json({ ranking });
+      return res.json(ranking);
     } catch (err) {
       console.error('Erro ao buscar ranking:', err);
       return res.status(500).json({ error: 'Erro ao carregar ranking de competições.' });
@@ -62,7 +62,7 @@ const competicoesController = {
       const ano = req.query.ano || new Date().getFullYear();
 
       if (req.user.role === 'responsavel') {
-        const aluno = await alunoModel.buscarAlunoPorId(id);
+        const aluno = await alunoModel.buscarPorId(id);
 
         if (!aluno || aluno.responsavel_id !== req.user.id) {
           return res.status(403).json({ error: 'Acesso negado aos dados deste aluno.' });

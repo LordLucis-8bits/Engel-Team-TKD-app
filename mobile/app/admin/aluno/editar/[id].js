@@ -2,12 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, Alert, Switch, Dimensions } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { BarChart } from 'react-native-chart-kit';
 import { alunoService } from '../../../../src/services/alunoService';
-import { estatisticaService } from '../../../../src/services/estatisticaService';
-import { aulaService } from '../../../../src/services/aulaService';
-import { boletimService } from '../../../../src/services/boletimService';
-import { MOCK_BOLETIM, MOCK_PRESENCA, MOCK_ESTATISTICAS_ALUNO } from '../../../../src/utils/mocksDatas';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -25,10 +20,6 @@ export default function EditarAluno() {
   const [altura, setAltura] = useState('');
   const [bolsa, setBolsa] = useState(false);
 
-  const [estatistica, setEstatistica] = useState(null);
-  const [presenca, setPresenca] = useState(null);
-  const [boletins, setBoletins] = useState([]);
-
   useEffect(() => {
     async function carregar() {
       try {
@@ -40,21 +31,6 @@ export default function EditarAluno() {
         setTipoFaixa(dados.tipoFaixa || '');
         setAltura(dados.altura || '');
         setBolsa(dados.bolsa_atleta || false);
-
-        try {
-          const est = await estatisticaService.desempenhoAluno(id);
-          setEstatistica(est || MOCK_ESTATISTICAS_ALUNO);
-        } catch { setEstatistica(MOCK_ESTATISTICAS_ALUNO); }
-
-        try {
-          const pres = await aulaService.buscarPresenca(id);
-          setPresenca(pres || MOCK_PRESENCA);
-        } catch { setPresenca(MOCK_PRESENCA); }
-
-        try {
-          const bol = await boletimService.buscarBoletim(id);
-          setBoletins(bol && bol.length > 0 ? bol : MOCK_BOLETIM);
-        } catch { setBoletins(MOCK_BOLETIM); }
 
       } catch (error) {
         Alert.alert('Erro', 'Não foi possível carregar os dados do aluno.');
@@ -137,50 +113,6 @@ export default function EditarAluno() {
         </TouchableOpacity>
       </View>
 
-      {boletins.length > 0 && (
-        <View style={styles.cardGrafico}>
-          <Text style={styles.tituloGrafico}>NOTAS POR BIMESTRE</Text>
-          <BarChart
-            data={{ labels: labelsNotas, datasets: [{ data: valoresNotas }] }}
-            width={screenWidth - 60}
-            height={220}
-            yAxisLabel=""
-            chartConfig={{
-              backgroundColor: '#151A22',
-              backgroundGradientFrom: '#151A22',
-              backgroundGradientTo: '#151A22',
-              decimalPlaces: 1,
-              color: (opacity = 1) => `rgba(0, 230, 118, ${opacity})`,
-              labelColor: (opacity = 1) => `rgba(143, 155, 179, ${opacity})`,
-            }}
-            style={{ borderRadius: 16, marginVertical: 8 }}
-          />
-        </View>
-      )}
-
-      {presenca && (
-        <View style={styles.cardGrafico}>
-          <Text style={styles.tituloGrafico}>FREQUÊNCIA NOS TREINOS</Text>
-          <BarChart
-            data={{
-              labels: ['Presenças', 'Faltas'],
-              datasets: [{ data: [presencas, faltas] }]
-            }}
-            width={screenWidth - 60}
-            height={200}
-            yAxisLabel=""
-            chartConfig={{
-              backgroundColor: '#151A22',
-              backgroundGradientFrom: '#151A22',
-              backgroundGradientTo: '#151A22',
-              decimalPlaces: 0,
-              color: (opacity = 1) => `rgba(0, 176, 255, ${opacity})`,
-              labelColor: (opacity = 1) => `rgba(143, 155, 179, ${opacity})`,
-            }}
-            style={{ borderRadius: 16, marginVertical: 8 }}
-          />
-        </View>
-      )}
     </ScrollView>
   );
 }

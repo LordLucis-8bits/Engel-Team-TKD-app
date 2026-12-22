@@ -1,9 +1,9 @@
 import { api } from './api';
 
 export const competicaoService = {
-    listarRanking: async (ano) => {
+    listarRanking: async (ano = new Date().getFullYear()) => {
         const response = await api.get(`/competicoes/ranking?ano=${ano}`);
-        return response.data;
+        return response.data.ranking;
     },
 
     buscarPorId: async (id) => {

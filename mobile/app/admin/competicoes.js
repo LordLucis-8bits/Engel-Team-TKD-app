@@ -13,11 +13,11 @@ export default function CompeticoesAdmin() {
   useEffect(() => {
     async function carregar() {
       try {
-        const response = competicaoService.listarRanking();
-        setCompeticoes(response);
+        const response = await competicaoService.listarRanking();
+        setCompeticoes(response || []);
       } catch (error) {
+        console.error('Erro ao listar ranking:', error);
         setCompeticoes(MOCK_RANKING);
-        console.error(error);
       } finally {
         setLoading(false);
       }
@@ -28,35 +28,40 @@ export default function CompeticoesAdmin() {
   if (loading) return <ActivityIndicator size="large" color="#FFD700" style={{ flex: 1, backgroundColor: '#0B0E14' }} />;
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.titulo}>COMPETIÇÕES</Text>
-      </View>
-
-      <FlatList
-        data={competicoes}
-        keyExtractor={item => String(item.id)}
-        renderItem={({ item }) => (
-          <TouchableOpacity 
-            style={styles.card}
-            onPress={() => router.push(`/admin/competicao/${item.id}`)} 
-          >
-            <View style={styles.info}>
-              <Text style={styles.nome}>{item.nome_campeonato}</Text>
-              <Text style={styles.detalhes}>{item.aluno_nome || 'Aluno'} • {item.colocacao}º Lugar • {item.pontos} pts</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color="#FFD700" />
-          </TouchableOpacity>
-        )}
-        ListEmptyComponent={<Text style={styles.empty}>Nenhuma competição lançada.</Text>}
-      />
-
-      <TouchableOpacity style={styles.botaoFlutuante} onPress={() => router.push('/admin/competicao/nova')}>
-        <Ionicons name="add" size={30} color="#0B0E14" />
-      </TouchableOpacity>
+  <View style={styles.container}>
+    <View style={styles.header}>
+      <Text style={styles.titulo}>COMPETIÇÕES</Text>
     </View>
+
+    <FlatList
+      data={competicoes}
+      keyExtractor={item => String(item.aluno_id || item.id)}
+      renderItem={({ item }) => (
+        <TouchableOpacity 
+          style={styles.card}
+          onPress={() => router.push(`/admin/competicao/${item.aluno_id || item.id}`)}
+        >
+          <View style={styles.info}>
+            <Text style={styles.nome}>{item.nome_campeonato || item.aluno_nome}</Text>
+            <Text style={styles.detalhes}>
+              {item.aluno_nome || 'Aluno'} • {item.colocacao}º Lugar • {item.pontos} pts
+            </Text>
+          </View>
+        <Ionicons name="chevron-forward" size={20} color="#FFD700" />
+        </TouchableOpacity>
+      )}
+      ListEmptyComponent={<Text style={styles.empty}>Nenhuma competição lançada.</Text>}
+    />
+
+    <TouchableOpacity 
+      style={styles.botaoFlutuante} 
+      onPress={() => router.push('/admin/competicao/nova')}
+    >
+      <Ionicons name="add" size={30} color="#0B0E14" />
+    </TouchableOpacity>
+  </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#0B0E14', padding: 20 },
