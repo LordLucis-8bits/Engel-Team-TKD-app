@@ -27,7 +27,7 @@ const estatisticaController = {
             const { id } = req.params; 
             const ano = req.query.ano || new Date().getFullYear();
 
-            const aluno = await alunoModel.buscarAlunoPorId(id, req.user.role === 'responsavel' ? req.user.id : null);
+            const aluno = await alunoModel.buscarPorId(id, req.user.role === 'responsavel' ? req.user.id : null);
             
             if (!aluno) {
                 return res.status(403).json({ error: 'Acesso negado. Aluno não encontrado ou não pertence a você.' });

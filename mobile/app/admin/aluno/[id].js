@@ -9,7 +9,7 @@ import { responsavelService } from '../../../src/services/responsavelService';
 import { estatisticaService } from '../../../src/services/estatisticaService';
 import { aulaService } from '../../../src/services/aulaService';
 import { boletimService } from '../../../src/services/boletimService';
-import { MOCK_BOLETIM, MOCK_PRESENCA, MOCK_ESTATISTICAS_ALUNO } from '../../../src/utils/mocksDatas';
+import { MOCK_BOLETIM, MOCK_PRESENCA, MOCK_ESTATISTICAS_ALUNO } from '../../../src/utils/mocksData';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -49,7 +49,7 @@ export default function DetalhesAluno() {
         }
 
         try {
-          const bol = await boletimService.buscarBoletins(id);
+          const bol = await boletimService.buscarBoletim(id);
           setBoletins(bol && bol.length > 0 ? bol : MOCK_BOLETIM);
         } catch {
           setBoletins(MOCK_BOLETIM);

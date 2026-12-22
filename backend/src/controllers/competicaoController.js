@@ -94,7 +94,6 @@ const competicoesController = {
       res.status(500).json({ error: 'Erro ao deletar competição' });
     }
   },
-  
 };
 
 module.exports = competicoesController;

@@ -42,7 +42,7 @@ export default function CompeticoesAdmin() {
           onPress={() => router.push(`/admin/competicao/${item.aluno_id || item.id}`)}
         >
           <View style={styles.info}>
-            <Text style={styles.nome}>{item.nome_campeonato || item.aluno_nome}</Text>
+             {item.faixa} • {item.total_pontos} pts • {item.total_campeonatos} campeonatos
             <Text style={styles.detalhes}>
               {item.aluno_nome || 'Aluno'} • {item.colocacao}º Lugar • {item.pontos} pts
             </Text>
