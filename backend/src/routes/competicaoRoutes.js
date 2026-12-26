@@ -6,6 +6,7 @@ const verificarAdmin = require('../middleware/verificarAdmin');
 
 router.use(auth);
 
+router.get('/listarCompeticoes', verificarAdmin, competicaoController.listarCompeticoes);
 router.get('/ranking', competicaoController.listarRanking);
 router.get('/aluno/:id', competicaoController.index); 
 

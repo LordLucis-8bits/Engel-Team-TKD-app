@@ -30,8 +30,12 @@ export default function AdminLayout() {
         options={{ title: 'Aulas', tabBarIcon: ({ color }) => <Ionicons name="calendar" size={24} color={color} /> }} 
       />
       <Tabs.Screen 
-        name="competicoes" 
+        name="rankings" 
         options={{ title: 'Ranking', tabBarIcon: ({ color }) => <Ionicons name="trophy" size={24} color={color} /> }} 
+      />
+      <Tabs.Screen 
+        name="competicoes" 
+        options={{ title: 'Competições', tabBarIcon: ({ color }) => <Ionicons name="trophy" size={24} color={color} /> }} 
       />
       <Tabs.Screen 
         name="relatorios" 

@@ -6,6 +6,11 @@ export const competicaoService = {
         return response.data.ranking;
     },
 
+    listarCompeticoes: async () => {
+        const response = await api.get('/competicoes/listarCompeticoes');
+        return response.data.competicao;
+    },
+
     buscarPorId: async (id) => {
         const response = await api.get(`/competicoes/${id}`);
         return response.data;

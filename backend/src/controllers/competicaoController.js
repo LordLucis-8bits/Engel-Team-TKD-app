@@ -78,6 +78,16 @@ const competicoesController = {
     }
   },
 
+  async listarCompeticoes(req, res) {
+    try {
+        const competicoes = await competicaoModel.listarCompeticoes();
+        res.json(competicoes);
+    } catch (err) {
+        console.error('Erro ao listar competições:', err);
+        res.status(500).json({ error: 'Erro ao listar competições' });
+    }
+  },
+
   async destroy(req, res) {
     try {
       const id = req.params.id;

@@ -1,17 +1,6 @@
-const crypto = require('crypto');
+const gerarCodigoAleatorio = require('../utils/gerarCodigos');
 const conviteModel = require('../models/conviteModel');
 require('dotenv').config();
-
-function gerarCodigoAleatorio() {
-  const caracteres = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-  const bytes = crypto.randomBytes(8);
-  let codigo = '';
-  for (let i = 0; i < 8; i++) {
-    if (i === 4) codigo += '-';
-    codigo += caracteres[bytes[i] % caracteres.length];
-  }
-  return codigo;
-}
 
 const adminController = {
   async gerarConvite(req, res) {

@@ -39,6 +39,26 @@ const CompeticaoModel = {
     }
     return result.rows[0];
   },
+
+  async listarCompeticoes() {
+    const query = `
+        SELECT 
+        c.id,
+        c.nome_campeonato,
+        c.data_competicao,
+        c.categoria,
+        c.colocacao,
+        c.pontos,
+        a.nome AS aluno_nome,
+        a.id AS aluno_id
+        FROM competicoes c
+        JOIN alunos a ON a.id = c.aluno_id
+        ORDER BY c.data_competicao DESC;
+      `;
+
+    const result = await db.query(query);
+    return result.rows;
+  },
   
   async listarCompeticaoPorAluno(alunoId, ano = new Date().getFullYear()) {
     const query = `

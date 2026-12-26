@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { MOCK_RANKING } from '../../src/utils/mocksData';
 import { competicaoService } from '../../src/services/competicaoService';
 
 export default function CompeticoesAdmin() {
@@ -13,11 +12,10 @@ export default function CompeticoesAdmin() {
   useEffect(() => {
     async function carregar() {
       try {
-        const response = await competicaoService.listarRanking();
+        const response = await competicaoService.listarCompeticoes();
         setCompeticoes(response || []);
       } catch (error) {
-        console.error('Erro ao listar ranking:', error);
-        setCompeticoes(MOCK_RANKING);
+        console.error('Erro ao listar competicoes:', error);
       } finally {
         setLoading(false);
       }
