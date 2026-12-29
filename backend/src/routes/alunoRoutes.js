@@ -3,12 +3,16 @@ const router = express.Router();
 const alunoController = require('../controllers/alunoController');
 const auth = require('../middleware/auth');
 const verificarAdmin = require('../middleware/verificarAdmin');
+const verificarProfessor = require('../middleware/verificarProfessor');
 
 router.use(auth);
 
-router.get('/', alunoController.index);
 router.get('/:id', alunoController.show);
 router.put('/:id', alunoController.update);
+
+router.use(verificarProfessor);
+
+router.get('/', alunoController.index);
 
 router.use(verificarAdmin);
 

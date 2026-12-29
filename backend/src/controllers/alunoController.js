@@ -6,7 +6,7 @@ const alunoController = {
     try {
       const dados = req.body || {};
 
-      if (!dados.nome || !dados.sexo || !dados.faixa || !dados.tipoFaixa) {
+      if (!dados.nome || !dados.sexo || !dados.faixa || !dados.tipoFaixa ) {
         return res.status(400).json({ error: 'nome, sexo e faixa são obrigatórios.' });
       }
 

@@ -36,6 +36,10 @@ export default function Login() {
       await AsyncStorage.setItem('@auth:id', String(usuario.id));    
       await AsyncStorage.setItem('@auth:nome', usuario.nome);
 
+      if (dados.aluno_id) {
+        await AsyncStorage.setItem('@auth:aluno_id', String(dados.aluno_id));
+      }
+
       if (usuario.role === 'admin') {
         router.push('/admin/dashboard');
       } else if (usuario.role === 'responsavel') {
@@ -45,6 +49,7 @@ export default function Login() {
       } else {
         Alert.alert('Erro', 'Perfil não reconhecido.');
       }
+
     } catch (error) {
       console.error('Erro no login:', error.response?.data || error.message);
       Alert.alert('Erro', error.response?.data?.error || 'Não foi possível fazer login.');

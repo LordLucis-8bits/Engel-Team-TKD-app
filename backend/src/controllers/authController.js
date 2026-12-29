@@ -18,7 +18,10 @@ const authController = {
       return res.json({ valido: true });
     } catch (err) {
       console.error('Erro ao validar convite:', err);
-      return res.status(500).json({ error: 'Erro ao validar código de convite' });
+      return res.status(500).json({ 
+        error: 'Erro ao validar código de convite', 
+        detalhes: err.message  
+      });
     }
   },
 
@@ -29,7 +32,6 @@ const authController = {
       if (!usuario) {
         return res.status(404).json({ error: 'Usuário não encontrado.' });
       }
-        
        
       return res.json(usuario);
     } catch (err) {
@@ -42,16 +44,16 @@ const authController = {
     try {
       const { 
         codigo, 
-        nome_pai, 
-        email_pai, 
-        senha_pai 
+        nome, 
+        email, 
+        senha 
       } = req.body;
 
-      if (!codigo || !nome_pai || !email_pai || !senha_pai) {  
+      if (!codigo || !nome || !email || !senha) {  
         return res.status(400).json({ error: 'Preencha o código e os dados do responsável.' }); 
       }
 
-      if (senha_pai.length < 6) {
+      if (senha.length < 6) {
         return res.status(400).json({ error: 'A senha deve ter pelo menos 6 caracteres.' });
       }
 
@@ -60,21 +62,21 @@ const authController = {
         return res.status(400).json({ error: 'Código de convite inválido, expirado ou já utilizado.' });
       }
 
-      const emailEmUso = await responsavelModel.buscarPorEmail(email_pai);
+      const emailEmUso = await responsavelModel.buscarPorEmail(email);
       if (emailEmUso) {
         return res.status(400).json({ error: 'Este e-mail já está em uso.' });
       }
 
-      const senhaHash = await bcrypt.hash(senha_pai, 10);
+      const senhaHash = await bcrypt.hash(senha, 10);
 
       const novoResponsavel = await responsavelModel.cadastrar({    
-        nome: nome_pai,      
-        email: email_pai,        
+        nome: nome,      
+        email: email,        
         senha: senhaHash,        
         role: 'responsavel'
       });
 
-      const alunoAtualizado = await alunoModel.vincularResponsavel(convite.aluno_id, novoResponsavel.id);
+      const alunoAtualizado = await responsavelModel.vincularResponsavel(convite.aluno_id, novoResponsavel.id);
       
       await conviteModel.marcarComoUsado(convite.id, novoResponsavel.id);
 
@@ -94,7 +96,7 @@ const authController = {
 
     } catch (err) { 
       console.error('Erro no cadastro do responsável:', err);   
-      return res.status(500).json({ error: 'Erro ao realizar cadastro' });
+      return res.status(500).json({ error: 'Erro ao realizar cadastro', detalhes: err.message });
     }
   },
     
@@ -122,6 +124,12 @@ const authController = {
         return res.status(401).json({ error: 'Senha inválida' });
       }
 
+      let aluno_id = null;
+      if (usuario.role === 'responsavel') {
+        const aluno = await alunoModel.buscarPorResponsavel(usuario.id);
+        aluno_id = aluno?.id || null;
+      }
+
       const token = jwt.sign(
         { id: usuario.id, role: usuario.role },
         process.env.JWT_SECRET,
@@ -135,7 +143,8 @@ const authController = {
           id: usuario.id,
           nome: usuario.nome,
           role: usuario.role
-        }
+        },
+        aluno_id
       });
 
     } catch (err) {

@@ -7,7 +7,6 @@ import { alunoService } from '../../../src/services/alunoService';
 export default function NovoAluno() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  
   const [nome, setNome] = useState('');
   const [faixa, setFaixa] = useState('');
   const [tipoFaixa, setTipoFaixa] = useState('');

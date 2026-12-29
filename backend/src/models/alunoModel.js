@@ -72,9 +72,9 @@ const AlunoModel = {
         return result.rows[0] || null; 
     },
     
-    async buscarPorResponsavel(responsavelId) {
+    async buscarPorResponsavel(responsavel_id) {
         const query = 'SELECT * FROM alunos WHERE responsavel_id = $1;';
-        const result = await db.query(query, [responsavelId]);
+        const result = await db.query(query, [responsavel_id]);
         return result.rows;
     },
     

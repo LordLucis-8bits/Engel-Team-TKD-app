@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react';
 import { View, Text, FlatList, ActivityIndicator, StyleSheet } from 'react-native';
-import { useRouter } from 'expo-router';
 import { competicaoService } from '../../src/services/competicaoService';
 
 export default function AdminRankings() {
   const [ranking, setRanking] = useState([]);
   const [loading, setLoading] = useState(true);
-  const router = useRouter();
 
   useEffect(() => {
     carregarRanking();
