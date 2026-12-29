@@ -79,9 +79,9 @@ const responsavelController = {
   async update(req, res) {
     try {
       const id = req.user.id;
-      const { nome, email, senha } = req.body;  
+      const { nome, email } = req.body;  
       
-      const atualizado = await responsavelModel.atualizar(id, { nome, email, senha });
+      const atualizado = await responsavelModel.atualizar(id, { nome, email });
       if (!atualizado) {
         return res.status(404).json({ error: 'Responsável não encontrado' });
       }
