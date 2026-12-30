@@ -1,7 +1,7 @@
 const responsavelModel = require('../models/responsavelModel');
 const alunoModel = require('../models/alunoModel');
 const { formatarAluno } = require('../utils/formatters');
-const bcrypt = ('../')
+const bcrypt = require('bcryptjs')
 require('dotenv').config();
 
 const responsavelController = {

@@ -91,42 +91,43 @@ const EstatisticaModel = {
             ORDER BY created_at ASC
             LIMIT 2
         `;
-
+        
         const { rows } = await db.query(query, [alunoId, ano]);
 
         if (rows.length === 0) {
-            return {
-                temDados: false,
-                labels: ['Sem boletim'],
-                notas: [0],
-                faltas: [0],
-                mediaAnual: 0,
-                tendencia: 'sem_dados',
+            return {     
+                temDados: false,            
+                labels: ['Sem boletim'],            
+                notas: [0],            
+                faltas: [0],          
+                mediaAnual: 0,           
+                tendencia: 'sem_dados',           
                 diferenca: 0
             };
-        }
 
+        }
+        
         const notas = rows.map(r => Number(r.media_geral || 0));
         const somaNotas = notas.reduce((acc, nota) => acc + nota, 0);
         const mediaAnual = formatarMedia(somaNotas / notas.length); 
-
+    
         let tendencia = 'aguardando_final'; 
         let diferenca = 0;
-
+        
         if (notas.length >= 2) {
             diferenca = Number((notas.at(1) - notas.at(0)).toFixed(1));
             if (diferenca > 0) tendencia = 'melhorou';
             else if (diferenca < 0) tendencia = 'piorou';
             else tendencia = 'manteve';
         }
-
+        
         return {
-            temDados: true,
-            labels: rows.map(r => r.periodo),
-            notas,
-            faltas: rows.map(r => parseInt(r.faltas_escolares || 0, 10)),
-            mediaAnual,
-            tendencia,
+            temDados: true,  
+            labels: rows.map(r => r.periodo),  
+            notas,   
+            faltas: rows.map(r => parseInt(r.faltas_escolares || 0, 10)),     
+            mediaAnual,  
+            tendencia, 
             diferenca
         };
     }

@@ -5,9 +5,9 @@ const auth = require('../middleware/auth');
 const verificarAdmin = require('../middleware/verificarAdmin');
 
 router.use(auth);
-router.use(verificarAdmin);
-
 router.get('/aluno/:id', relatorioController.gerarDossieAluno);
+
+router.use(verificarAdmin);
 router.get('/equipe', relatorioController.gerarDossieEquipe);
 
 module.exports = router;

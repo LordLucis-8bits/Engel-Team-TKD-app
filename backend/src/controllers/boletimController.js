@@ -60,7 +60,7 @@ const boletimController = {
 
             if (req.user.role === 'responsavel') {
 
-                const aluno = await alunoModel.buscarAlunoPorId(boletim.aluno_id, req.user.id);
+                const aluno = await alunoModel.buscarPorId(boletim.aluno_id, req.user.id);
         
                 if (!aluno) { 
                     return res.status(403).json({ error: 'Acesso negado. Este boletim não é do seu filho.' });
@@ -78,7 +78,7 @@ const boletimController = {
     async index(req, res) {
         try{
             const { aluno_id } = req.params;
-            const aluno = await alunoModel.buscarAlunoPorId(aluno_id, req.user.role === 'responsavel' ? req.user.id : null);
+            const aluno = await alunoModel.buscarPorId(aluno_id, req.user.role === 'responsavel' ? req.user.id : null);
         
             if (!aluno) {
                 return res.status(403).json({ error: 'Acesso negado.' });

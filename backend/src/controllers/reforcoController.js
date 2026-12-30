@@ -1,4 +1,5 @@
 const reforcoModel = require('../models/reforcoModel');
+const alunoModel = require('../models/alunoModel');
 
 const reforcoController = {
     async store(req, res) {
@@ -17,7 +18,6 @@ const reforcoController = {
             });
 
             return res.status(201).json({ message: 'Reforço criado com sucesso!', reforco });
-        
         } catch (err) {
             console.error('Erro ao criar reforço:', err);
             return res.status(500).json({ error: 'Erro ao criar reforço', detalhes: err.message });
@@ -28,6 +28,11 @@ const reforcoController = {
         try {
             const { id } = req.params; 
             const reforcos = await reforcoModel.listarPorAluno(id);
+
+            const aluno = await alunoModel.buscarPorId(id, req.user.role === 'responsavel' ? req.user.id : null);
+            if (!aluno) {
+                return res.status(403).json({ error: 'Acesso negado.' });
+            }
         
             return res.json(reforcos); 
         } catch (err) {  

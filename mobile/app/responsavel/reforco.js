@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, FlatList, ActivityIndicator, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { alunoService } from '../../src/services/alunoService';
+import { reforcoService } from '../../src/services/reforcoService';
 import { MOCK_REFORCO } from '../../src/utils/mocksData';
 
 export default function Reforco() {
@@ -16,7 +16,7 @@ export default function Reforco() {
           Alert.alert('Erro', 'Nenhum atleta vinculado.');
           return;
         }
-        const dados = await alunoService.buscarReforcos(alunoId);
+        const dados = await reforcoService.listarReforcos(alunoId);
         setReforcos(dados.length > 0 ? dados : MOCK_REFORCO);
       } catch (error) {
         console.error('Erro ao buscar reforços:', error);

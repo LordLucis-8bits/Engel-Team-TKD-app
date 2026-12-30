@@ -3,7 +3,6 @@ const estatisticaModel = require('../models/estatisticaModel');
 const competicaoModel = require('../models/competicaoModel');
 
 const relatorioController = {
-  
   async gerarDossieEquipe(req, res) {
     try {
       const ano = req.query.ano || new Date().getFullYear();
@@ -31,6 +30,16 @@ const relatorioController = {
       if (alunoQuery.rows.length === 0) return res.status(404).json({ error: 'Aluno não encontrado' });
       
       const aluno = alunoQuery.rows[0];
+
+      const boletimQuery = await db.query(`
+        SELECT escola, ano_escolar FROM boletins 
+        WHERE aluno_id = $1 
+        ORDER BY created_at DESC 
+        LIMIT 1`,
+        [id]
+      );
+      
+      const boletim = boletimQuery.rows[0] || {};
       
       const estatisticas = await estatisticaModel.buscarDadosGraficoAluno(id, ano);
       const treinoQuery = await db.query(`
@@ -55,8 +64,8 @@ const relatorioController = {
           nome: aluno.nome,
           faixa: aluno.faixa,
           categoria: aluno.categoria,
-          escola: aluno.escola || 'Não informada',
-          ano_escolar: aluno.ano_escolar || 'Não informado'
+          escola: boletim.escola || 'Não informada',     
+          ano_escolar: boletim.ano_escolar || 'Não informado'
         },
 
         escola: {

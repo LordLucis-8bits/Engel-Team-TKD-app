@@ -1,7 +1,7 @@
 import { api } from './api';
 
 export const boletimService = {
-     cadastrarBoletim: async (boletimData) => {
+    cadastrarBoletim: async (boletimData) => {
         const response = await api.post('/boletins', boletimData);
         return response.data;
     },

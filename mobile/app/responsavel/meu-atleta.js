@@ -25,9 +25,9 @@ export default function MeuAtleta() {
         }
 
         const [dadosAluno, dadosBoletins, dadosPresenca] = await Promise.all([
-          alunoService.buscarMeuAtleta(alunoId),
+          alunoService.buscarAlunoPorId(alunoId),
           boletimService.buscarBoletim(alunoId),
-          aulaService.buscarPresenca(alunoId)
+          aulaService.buscarPresencasDaAula(alunoId)
         ]);
 
         setAluno(dadosAluno);
@@ -83,8 +83,9 @@ export default function MeuAtleta() {
         )}
         
         <Text style={styles.nomeAtleta}>{aluno.nome.toUpperCase()}</Text>
-        <Text style={styles.detalhesAtleta}>Faixa {aluno.faixa} • {aluno.tipoFaixa}</Text>
-        
+        <Text style={styles.detalhesAtleta}>Faixa: {aluno.faixa} • Tipo de Faixa: {aluno.tipoFaixa}</Text>
+        <Text style={styles.detalhesAtleta}>Data de Nascimento: {aluno.dataNascimento} • Altura: {aluno.altura}</Text>
+
         <View style={styles.badgePresenca}>
           <Text style={styles.textoPresenca}>
             {presenca?.porcentagem || 0}% de Presença ({presenca?.faltas || 0} faltas)

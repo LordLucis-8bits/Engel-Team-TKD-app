@@ -1,31 +1,23 @@
 const db = require('../config/db');
 
 const BoletimModel = {
-   async acrescentarBoletins(dados) {
-    const { aluno_id, foto_boletim, notas } = dados;
-    
-    const boletinsCriados = [];
+   async cadastrarBoletim(dados) {
+    const { aluno_id, periodo, media_geral, faltas_escolares, ano_escolar, escola, foto_boletim } = dados;
 
-    for (const nota of notas) {
-      const query = `
+    const query = ` 
       INSERT INTO boletins (aluno_id, periodo, media_geral, faltas_escolares, ano_escolar, escola, foto_boletim)
       VALUES ($1, $2, $3, $4, $5, $6, $7)
-      RETURNING *
-      `;
-      
-      const result = await db.query(query, [
-        aluno_id, 
-        nota.periodo || null,     
-        nota.media_geral || null,  
-        nota.faltas_escolares || 0,
-        nota.ano_escolar || null,
-        nota.escola || null,  
-        foto_boletim || null  
-      ]);
-      
-      boletinsCriados.push(result.rows[0]);
-    }
-    return boletinsCriados;
+      RETURNING *;
+    `;
+
+    const result = await db.query(query, [aluno_id, periodo, media_geral, faltas_escolares, ano_escolar, escola, foto_boletim]);
+    return result.rows[0];
+  },
+
+  async verificarBoletimExistente(aluno_id, periodo) {
+    const query = 'SELECT id FROM boletins WHERE aluno_id = $1 AND periodo = $2;';
+    const result = await db.query(query, [aluno_id, periodo]);
+    return result.rows.length > 0;
   },
 
   async buscarPorId(id) {

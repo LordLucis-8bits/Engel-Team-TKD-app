@@ -11,7 +11,7 @@ export default function EnviarBoletim() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [foto, setFoto] = useState(null);
-  const [periodo, setPeriodo] = useState('1º Bimestre');
+  const [periodo, setPeriodo] = useState('1º Semestre');
   const [media, setMedia] = useState('');
   const [faltas, setFaltas] = useState('');
 
@@ -70,7 +70,7 @@ export default function EnviarBoletim() {
           style={styles.input} 
           value={periodo} 
           onChangeText={setPeriodo} 
-          placeholder="Ex: 1º Bimestre" 
+          placeholder="Ex: coloque a nota de um Semestre por vez" 
           placeholderTextColor="#8F9BB3" 
         />
 

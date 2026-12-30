@@ -44,7 +44,7 @@ const AulaModel = {
         const values = [id];
         const result = await db.query(query, values);
         if (result.rows.length === 0) {
-            throw new Error('Aula não encontrada');
+            return null;
         }
         return result.rows[0];
     },
